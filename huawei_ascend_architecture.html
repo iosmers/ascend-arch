@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>华为昇腾 (Huawei Ascend) 架构与参数全景图谱 · 2019–2028</title>
+  <style>
+    /* ============================================================
+       Design System — Silicon Blueprint (Dark) & Engineering Paper (Light)
+       100% self-contained, zero external CDN dependencies
+    ============================================================ */
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0d1424;
+      --card: #111a2e;
+      --card-hover: #16223b;
+      --surface-soft: rgba(255, 255, 255, 0.03);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --accent-2: #38bdf8;
+      --accent-2-soft: rgba(56, 189, 248, 0.14);
+      --accent-3: #a78bfa;
+      --accent-3-soft: rgba(167, 139, 250, 0.14);
+      --accent-4: #34d399;
+      --accent-4-soft: rgba(52, 211, 153, 0.14);
+      --accent-5: #fbbf24;
+      --accent-5-soft: rgba(251, 191, 36, 0.14);
+      --grid-line: rgba(148, 163, 184, 0.07);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --surface-soft: rgba(15, 23, 42, 0.03);
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #c8102e;
+      --accent-soft: rgba(200, 16, 46, 0.09);
+      --accent-2: #0284c7;
+      --accent-2-soft: rgba(2, 132, 199, 0.09);
+      --accent-3: #7c3aed;
+      --accent-3-soft: rgba(124, 58, 237, 0.09);
+      --accent-4: #059669;
+      --accent-4-soft: rgba(5, 150, 105, 0.09);
+      --accent-5: #d97706;
+      --accent-5-soft: rgba(217, 119, 6, 0.10);
+      --grid-line: rgba(15, 23, 42, 0.05);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Sticky Navbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-elev) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #fb7185);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 6px 12px; border-radius: 8px; transition: all 0.18s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text); background: var(--surface-soft);
+    }
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); background: var(--card-hover); }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: -120px; right: 5%; width: 520px; height: 520px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.16), rgba(56, 189, 248, 0.08) 45%, transparent 70%);
+      pointer-events: none; filter: blur(18px);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 14px;
+    }
+    .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.3); } }
+    .hero h1 {
+      font-size: clamp(28px, 3.6vw, 44px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.18;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), #f97316 55%, var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-desc { max-width: 820px; color: var(--text-muted); font-size: 15px; margin-bottom: 26px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--kpi-color, var(--accent)), transparent);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-dim); }
+
+    /* Sections */
+    section { padding: 34px 0; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .section-eyebrow {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); margin-bottom: 4px;
+    }
+    .section-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .section-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+
+    /* Pills & Segmented Controls */
+    .seg {
+      display: inline-flex; padding: 4px; border-radius: 11px; gap: 4px;
+      background: var(--bg-elev); border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600;
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.active {
+      background: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.3);
+    }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .tag.red { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
+    .tag.blue { background: var(--accent-2-soft); border-color: color-mix(in srgb, var(--accent-2) 35%, transparent); color: var(--accent-2); }
+    .tag.purple { background: var(--accent-3-soft); border-color: color-mix(in srgb, var(--accent-3) 35%, transparent); color: var(--accent-3); }
+    .tag.green { background: var(--accent-4-soft); border-color: color-mix(in srgb, var(--accent-4) 35%, transparent); color: var(--accent-4); }
+    .tag.amber { background: var(--accent-5-soft); border-color: color-mix(in srgb, var(--accent-5) 35%, transparent); color: var(--accent-5); }
+
+    /* Timeline */
+    .timeline-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tl-node {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; cursor: pointer; transition: all 0.18s ease; text-align: left;
+      position: relative;
+    }
+    .tl-node:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .tl-node.active {
+      border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--card));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .tl-year { font-size: 11px; font-weight: 700; color: var(--accent-2); }
+    .tl-name { font-size: 15px; font-weight: 800; margin: 3px 0 4px; color: var(--text); }
+    .tl-metric { font-size: 11px; color: var(--text-muted); }
+
+    .inspector-grid {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 900px) { .inspector-grid { grid-template-columns: 1fr; } }
+    .spec-kv-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .spec-kv {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    }
+    .spec-kv .k { font-size: 11px; color: var(--text-dim); margin-bottom: 3px; }
+    .spec-kv .v { font-size: 14px; font-weight: 700; color: var(--text); }
+
+    /* Da Vinci Interactive SVG */
+    .arch-layout {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: stretch;
+    }
+    @media (max-width: 1024px) { .arch-layout { grid-template-columns: 1fr; } }
+    .svg-stage {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; position: relative; overflow: hidden;
+    }
+    .svg-stage svg { width: 100%; height: auto; display: block; }
+    .svg-block { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .svg-block:hover { filter: brightness(1.15); }
+    .svg-block.selected rect.frame { stroke-width: 2.5 !important; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)); }
+    .flow-path { stroke-dasharray: 7 7; animation: dashFlow 1.2s linear infinite; }
+    @keyframes dashFlow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+
+    .detail-box {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .detail-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .detail-list li {
+      font-size: 13px; color: var(--text-muted); padding-left: 14px; position: relative;
+    }
+    .detail-list li::before {
+      content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--accent-2);
+    }
+
+    /* Comparison Table */
+    .table-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 12px; color: var(--text); font-size: 13px; min-width: 220px; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-2); }
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elev);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 960px; }
+    thead th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      background: var(--surface-soft); cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    thead th:hover { color: var(--text); }
+    tbody td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.14s ease; }
+    tbody tr:hover { background: var(--surface-soft); }
+    tbody tr.highlight-row { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+    /* Side-by-side Diff */
+    .compare-bar {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+      margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) { .compare-bar { grid-template-columns: 1fr; } }
+    select.chip-select {
+      width: 100%; background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 13px; font-weight: 600;
+    }
+    .compare-metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px;
+    }
+    @media (max-width: 820px) { .compare-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .cm-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px;
+    }
+    .cm-ratio { font-size: 20px; font-weight: 800; margin: 4px 0; }
+    .cm-vals { font-size: 12px; color: var(--text-muted); }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
+    .canvas-box {
+      position: relative; width: 100%; height: 340px; margin-top: 12px;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+    }
+    .canvas-box canvas { width: 100%; height: 100%; display: block; }
+    .slider-row {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+    }
+    .slider-row input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .preset-btn {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--accent-2); color: var(--accent-2); background: var(--accent-2-soft); }
+
+    /* SuperPoD Cards */
+    .pod-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) { .pod-grid { grid-template-columns: 1fr; } }
+    .pod-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .pod-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .pod-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pod-stat { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+
+    /* Software Stack */
+    .stack-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .stack-grid { grid-template-columns: 1fr; } }
+    .stack-layer {
+      background: var(--bg-elev); border: 1px solid var(--border); border-left: 4px solid var(--layer-c, var(--accent));
+      border-radius: 10px; padding: 13px 16px; margin-bottom: 10px;
+    }
+    .stack-layer:last-child { margin-bottom: 0; }
+    .stack-layer h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .stack-layer p { font-size: 12px; color: var(--text-muted); }
+
+    .tip-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .tip-card:last-child { margin-bottom: 0; }
+    .tip-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .tip-card p { font-size: 12px; color: var(--text-muted); }
+
+    /* Ascend vs NVIDIA Comparison */
+    .vs-banner {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 12px;
+      background: var(--accent-5-soft); border: 1px solid color-mix(in srgb, var(--accent-5) 35%, transparent);
+      font-size: 12.5px; color: var(--text); margin-bottom: 16px;
+    }
+    .arch-diff-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .arch-diff-grid { grid-template-columns: 1fr; } }
+    .arch-diff-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .arch-diff-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .arch-diff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .arch-diff-cols { grid-template-columns: 1fr; } }
+    .side-ascend {
+      padding: 10px 12px; border-radius: 9px; background: var(--card);
+      border: 1px solid var(--border); border-top: 2px solid var(--accent); font-size: 12px;
+    }
+    .side-nvidia {
+      padding: 10px 12px; border-radius: 9px; background: var(--card);
+      border: 1px solid var(--border); border-top: 2px solid var(--accent-4); font-size: 12px;
+    }
+    .side-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .rack-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    @media (max-width: 1080px) { .rack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .rack-grid { grid-template-columns: 1fr; } }
+    .rack-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.16s;
+    }
+    .toggle-pill.active {
+      border-color: var(--accent-4); background: var(--accent-4-soft); color: var(--accent-4);
+    }
+
+    footer {
+      margin-top: 24px; padding: 26px 0 44px; border-top: 1px solid var(--border);
+      color: var(--text-dim); font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">昇</div>
+        <div>
+          <div class="brand-title">华为昇腾 (Huawei Ascend) 架构与参数全景图谱</div>
+          <div class="brand-sub">Da Vinci 微架构 · 全系参数矩阵 · Roofline 算存分析 · 灵衢超节点 SuperPoD</div>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#roadmap">演进路线</a>
+        <a href="#davinci">达芬奇微架构</a>
+        <a href="#specs">参数矩阵</a>
+        <a href="#roofline">Roofline 性能</a>
+        <a href="#superpod">灵衢超节点</a>
+        <a href="#nvidia-compare">昇腾 vs 英伟达</a>
+        <a href="#software">CANN 与调优</a>
+        <a href="./index.html" style="border:1px solid var(--border); color:var(--text);">双版本入口</a>
+      </nav>
+      <button id="themeToggle" class="theme-btn" type="button" title="切换深色/浅色主题">
+        <span id="themeIcon">☀️</span><span id="themeLabel">浅色图纸</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero" style="padding-bottom: 18px;">
+      <div class="hero-glow"></div>
+      <div class="hero-badge"><span class="dot"></span> 2019–2028 全代际技术图谱 · 含 910B / 910C / 950PR / 950DT / 960 / 970</div>
+      <h1>从 <span>达芬奇微架构</span> 到 <span>万卡灵衢超节点</span></h1>
+      <p class="hero-desc">
+        系统解析华为昇腾（Ascend）AI 处理器全家族的硬件演进：从 910B 的 AIC/AIV 1:2 分离架构、910C 双裸片合封与 CloudMatrix 384，到 2026 年 950PR/950DT 的 <strong>SIMD+SIMT 双编程模型、原生 FP8/HiF8/MXFP4、自研 HiBL/HiZQ HBM</strong> 及 <strong>UnifiedBus 2.0 灵衢互联</strong>。
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-color: var(--accent);">
+          <div class="kpi-label">最新一代算力跃升 (950 系列)</div>
+          <div class="kpi-value mono">1 / 2 PFLOPS</div>
+          <div class="kpi-sub">原生 FP8 (HiF8) / FP4 (MXFP4) · BF16 约 500T</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-2);">
+          <div class="kpi-label">自研 HBM 带宽突破 (950DT)</div>
+          <div class="kpi-value mono">4.0 TB/s</div>
+          <div class="kpi-sub">144 GB HiZQ 2.0 · 较 910B 提升 2.5×</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-3);">
+          <div class="kpi-label">超节点互联 (UnifiedBus 2.0)</div>
+          <div class="kpi-value mono">2 TB/s · ~2 μs</div>
+          <div class="kpi-sub">单卡级互联带宽 · Atlas 950 支持 8,192 卡域</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-4);">
+          <div class="kpi-label">微架构范式升级 (第 4 代)</div>
+          <div class="kpi-value mono">SIMD + SIMT</div>
+          <div class="kpi-sub">兼顾张量高吞吐与 MoE/Decode 动态分支灵活性</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Evolution Roadmap -->
+    <section id="roadmap">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">01 · EVOLUTION ROADMAP</div>
+          <h2 class="section-title">昇腾芯片代际演进与“一年一代、算力翻倍”路线</h2>
+          <p class="section-subtitle">点击任意时间节点查看对应代际的架构突破、关键参数与代表整机形态</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="timelineStrip" class="timeline-strip"></div>
+        <div id="roadmapInspector" class="inspector-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Da Vinci Architecture -->
+    <section id="davinci">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">02 · DA VINCI MICROARCHITECTURE</div>
+          <h2 class="section-title">达芬奇微架构与片上存储层次交互剖面</h2>
+          <p class="section-subtitle">切换不同代际架构，点击图中硬件模块查看容量/原理/调优要点，并可模拟数据流流水线</p>
+        </div>
+        <div class="seg" id="archGenTabs">
+          <button data-gen="910b" class="active">910B / 910C（分离架构 1:2）</button>
+          <button data-gen="950dt">950DT / 950PR（SIMD+SIMT · 64 VCore）</button>
+          <button data-gen="910a">910A（经典合设架构）</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted);">流水线动画演示：</span>
+            <div class="seg" id="flowModeTabs">
+              <button data-flow="cube" class="active">GEMM / Cube 矩阵流</button>
+              <button data-flow="vector">Vector / QKNorm+RoPE 流</button>
+              <button data-flow="fused">AIC↔AIV 融合协同流</button>
+            </div>
+          </div>
+          <span class="tag blue" id="archGenBadge">Da Vinci V220 · 1 AIC : 2 AIV 解耦</span>
+        </div>
+
+        <div class="arch-layout">
+          <div class="svg-stage">
+            <svg id="davinciSvg" viewBox="0 0 780 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="华为昇腾达芬奇微架构与片上存储交互图"></svg>
+          </div>
+          <div class="detail-box" id="moduleDetailBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Full Specs Matrix & Comparator -->
+    <section id="specs">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">03 · FULL SPECIFICATION MATRIX</div>
+          <h2 class="section-title">昇腾全系芯片与加速卡核心参数矩阵</h2>
+          <p class="section-subtitle">支持按场景筛选、关键词检索、点击表头排序，以及任意两款芯片的横向倍比对比</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-controls">
+          <div class="seg" id="categoryFilter">
+            <button data-cat="all" class="active">全部 (12)</button>
+            <button data-cat="train">云端训练/推理</button>
+            <button data-cat="next">950/960/970 新代际</button>
+            <button data-cat="edge">边缘与视频推理</button>
+          </div>
+          <input id="specSearch" class="search-input" type="search" placeholder="搜索型号、显存、精度、整机（如 950DT / HiZQ / 310P）..." />
+        </div>
+
+        <div class="table-wrap">
+          <table id="specTable">
+            <thead>
+              <tr>
+                <th data-sort="name">芯片 / 板卡型号 ↕</th>
+                <th data-sort="year">发布/规划 ↕</th>
+                <th data-sort="cores">核心架构 / 核数</th>
+                <th data-sort="fp16">BF16 / FP16 (TFLOPS) ↕</th>
+                <th data-sort="fp8">FP8 / HiF8 (TFLOPS) ↕</th>
+                <th data-sort="fp4">FP4 / INT8 ↕</th>
+                <th data-sort="hbmCap">显存规格 ↕</th>
+                <th data-sort="hbmBw">显存带宽 ↕</th>
+                <th data-sort="interconnect">片间互联</th>
+                <th data-sort="tdp">典型功耗 ↕</th>
+              </tr>
+            </thead>
+            <tbody id="specTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Side-by-Side Comparator -->
+        <div class="compare-bar">
+          <div>
+            <label style="font-size:11px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:6px;">基准芯片 A (Baseline)</label>
+            <select id="cmpA" class="chip-select"></select>
+          </div>
+          <div style="text-align:center; font-weight:800; color:var(--accent); font-size:14px; padding-top:18px;">VS</div>
+          <div>
+            <label style="font-size:11px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:6px;">对比芯片 B (Candidate)</label>
+            <select id="cmpB" class="chip-select"></select>
+          </div>
+        </div>
+        <div id="compareMetrics" class="compare-metrics"></div>
+      </div>
+    </section>
+
+    <!-- 4. Roofline & Multi-Metric Charts -->
+    <section id="roofline">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">04 · ROOFLINE & COMPUTE-MEMORY ANALYSIS</div>
+          <h2 class="section-title">Roofline 算存比瓶颈分析与多维性能对比</h2>
+          <p class="section-subtitle">直观理解为何 950PR 专注 Prefill/推荐，而 950DT (HiZQ 2.0 4.0 TB/s) 成为 Decode 与训练主力</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Roofline Panel -->
+        <div class="panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3 style="font-size:16px; font-weight:700;">交互式 Roofline 模型（双对数坐标）</h3>
+              <p style="font-size:12px; color:var(--text-muted);">拖动算术强度 (FLOPs/Byte) 查看昇腾与英伟达各卡处于访存受限还是算力受限区间</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button id="toggleNvRoofline" class="toggle-pill active" type="button">● 叠加英伟达 H200 / B200</button>
+              <span class="tag red mono" id="aiReadout">AI = 16 FLOPs/Byte</span>
+            </div>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="rooflineCanvas"></canvas>
+          </div>
+
+          <div class="slider-row">
+            <span style="font-size:12px; font-weight:600; color:var(--text-muted);">算术强度 (AI)</span>
+            <input id="aiSlider" type="range" min="0" max="100" value="40" />
+            <span id="aiBottleneckTag" class="tag blue">多卡访存受限</span>
+          </div>
+
+          <div class="preset-btns" id="aiPresets">
+            <button class="preset-btn" data-ai="2">Decode GEMV (AI≈2)</button>
+            <button class="preset-btn" data-ai="4">QKNorm+RoPE+KV FP8 (AI≈4)</button>
+            <button class="preset-btn active" data-ai="16">Attention Decode (AI≈16)</button>
+            <button class="preset-btn" data-ai="96">MoE GroupGEMM (AI≈96)</button>
+            <button class="preset-btn" data-ai="320">Prefill Dense GEMM (AI≈320)</button>
+            <button class="preset-btn" data-ai="700">长序列 FlashAttn Prefill (AI≈700)</button>
+          </div>
+          <div id="rooflineTable" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:8px;"></div>
+        </div>
+
+        <!-- Bar Comparison Panel -->
+        <div class="panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3 style="font-size:16px; font-weight:700;">代际指标横向对比</h3>
+              <p style="font-size:12px; color:var(--text-muted);">切换指标观察算力、显存容量、带宽与算存拐点的演进</p>
+            </div>
+          </div>
+          <div class="seg" id="barMetricTabs" style="margin-top:10px;">
+            <button data-metric="fp16" class="active">BF16/FP16</button>
+            <button data-metric="fp8">FP8/HiF8</button>
+            <button data-metric="hbmBw">显存带宽</button>
+            <button data-metric="hbmCap">显存容量</button>
+            <button data-metric="ridge">算存拐点</button>
+          </div>
+          <div class="canvas-box" style="height:365px;">
+            <canvas id="barCanvas"></canvas>
+          </div>
+          <div id="barInsight" style="margin-top:12px; font-size:12px; color:var(--text-muted); padding:10px 12px; background:var(--bg-elev); border:1px solid var(--border); border-radius:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interconnect & SuperPoD -->
+    <section id="superpod">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">05 · INTERCONNECT & SUPERPOD</div>
+          <h2 class="section-title">以系统补单芯：HCCS → 灵衢 UnifiedBus 2.0 与超节点架构</h2>
+          <p class="section-subtitle">华为昇腾的核心系统工程思路：通过超高带宽统一内存语义互联，将数千至上万颗 NPU 聚合为一台逻辑巨型机</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="pod-grid">
+          <div class="pod-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag blue">A2 时代 · 节点内互联</span>
+              <span class="mono" style="font-size:11px; color:var(--text-dim);">8× 910B</span>
+            </div>
+            <h3 style="font-size:17px; font-weight:800;">Atlas 800T A2（HCCS 全互联）</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              单机 8 颗昇腾 910B 通过 7 条 HCCS 链路全互联（单卡总双向互联约 392 GB/s），节点间通过 RoCEv2 (200G/400G) 扩展。适合单机 TP=8 与标准千卡集群。
+            </p>
+            <div class="pod-stat-row">
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">单卡 Scale-Up</div><div class="mono" style="font-weight:700;">392 GB/s</div></div>
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">节点总显存</div><div class="mono" style="font-weight:700;">512 GB</div></div>
+            </div>
+          </div>
+
+          <div class="pod-card" style="border-color: color-mix(in srgb, var(--accent-3) 40%, var(--border));">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag purple">A3 时代 · 机柜级超节点</span>
+              <span class="mono" style="font-size:11px; color:var(--text-dim);">384× 910C</span>
+            </div>
+            <h3 style="font-size:17px; font-weight:800;">CloudMatrix 384 / Atlas 900 A3</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              384 颗双裸片 910C 通过高速光电 UB（UnifiedBus）组成全互联超节点，大幅扩大 EP/TP 专家并行域，直接面向万亿级 MoE 与大规模 PD 分离推理。
+            </p>
+            <div class="pod-stat-row">
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">超节点 BF16 算力</div><div class="mono" style="font-weight:700;">~300 PFLOPS</div></div>
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">池化 HBM 总容量</div><div class="mono" style="font-weight:700;">49.2 TB</div></div>
+            </div>
+          </div>
+
+          <div class="pod-card" style="border-color: color-mix(in srgb, var(--accent) 45%, var(--border));">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag red">2026–2027 · 万卡灵衢域</span>
+              <span class="mono" style="font-size:11px; color:var(--text-dim);">8,192× 950 / 4,096× 960E</span>
+            </div>
+            <h3 style="font-size:17px; font-weight:800;">Atlas 950 / 960E SuperPoD</h3>
+            <p style="font-size:13px; color:var(--text-muted);">
+              全面引入 <strong>UnifiedBus 2.0</strong> 灵衢统一总线（合并十余种协议，单卡 2 TB/s、端口 1.6 Tbps、RTT ~2 μs），960E 引入 NPO 近封装光学，支持统一全局内存编址与 PB 级显存池。
+            </p>
+            <div class="pod-stat-row">
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">950 SuperPoD 规模</div><div class="mono" style="font-weight:700;">8,192 NPUs</div></div>
+              <div class="pod-stat"><div style="font-size:11px;color:var(--text-dim);">960E FP8 / HBM</div><div class="mono" style="font-weight:700;">8 EFLOPS / 1 PB</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PD Disaggregation Callout -->
+        <div style="margin-top:16px; padding:16px 18px; border-radius:12px; background:var(--bg-elev); border:1px dashed var(--border-strong); display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; align-items:center;">
+          <div>
+            <div class="tag amber" style="margin-bottom:6px;">核心系统范式 · PD 分离硬件特化</div>
+            <h4 style="font-size:15px; font-weight:700; margin-bottom:4px;">950PR（Prefill/推荐）+ 950DT（Decode/训练）异构协同</h4>
+            <p style="font-size:12.5px; color:var(--text-muted);">
+              相同计算 Die 搭配差异化自研 HBM：Prefill 算力密集，选用成本更优的 <strong>HiBL 1.0（128GB / 1.6 TB/s）</strong> 打造 950PR；Decode 与训练强带宽敏感，选用逻辑底座堆叠的 <strong>HiZQ 2.0（144GB / 4.0 TB/s）</strong> 打造 950DT，经由 UnifiedBus 2.0 高速传递 KV Cache。
+            </p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--border);">
+              <span><strong>Prefill 节点</strong> (950PR · HiBL 1.0)</span>
+              <span class="mono" style="color:var(--accent-2);">1 PFLOPS FP8 · 1.6 TB/s</span>
+            </div>
+            <div style="text-align:center; font-size:11px; color:var(--accent-4); font-weight:700;">⬇ UnifiedBus 2.0 (2 TB/s · RTT ~2 μs · KV Cache 直传) ⬇</div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--border);">
+              <span><strong>Decode 节点</strong> (950DT · HiZQ 2.0)</span>
+              <span class="mono" style="color:var(--accent);">1 PFLOPS FP8 · 4.0 TB/s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Ascend vs NVIDIA Deep Comparison -->
+    <section id="nvidia-compare">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">06 · ASCEND NPU VS NVIDIA GPU</div>
+          <h2 class="section-title">华为昇腾 NPU vs 英伟达 GPU 深度架构与参数对标</h2>
+          <p class="section-subtitle">从微架构执行模型、片上存储、异步搬运、精度格式到机柜级超节点的全维度工程对比</p>
+        </div>
+        <div class="seg" id="nvCompareTabs">
+          <button data-group="all" class="active">全代际对标</button>
+          <button data-group="a2">910B vs A100/H100</button>
+          <button data-group="a3">910C vs H200/B200</button>
+          <button data-group="950">950 系列 vs H200/B200/B300</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="vs-banner">
+          <span style="font-size:15px; line-height:1.2;">⚡</span>
+          <div>
+            <strong>严格口径声明（Dense vs 2:4 Sparse）：</strong>英伟达官方宣传常标出 <code>2:4 结构化稀疏</code> 算力（为稠密值的 2×），而昇腾指标均为 <strong>Dense（稠密）</strong>口径。为确保工程公平，下表与 Roofline 曲线中的 H100 / H200 / B200 / B300 全部统一换算为 <strong>单卡 Dense 稠密算力</strong>（Rubin 官方当前仅披露自适应/稀疏口径，已单独注明）。
+          </div>
+        </div>
+
+        <!-- Architecture Philosophy Visual Comparison (SVG Mapping) -->
+        <div style="margin-bottom:18px;">
+          <div style="font-size:14px; font-weight:800; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>一、微架构核心设计哲学对比（达芬奇 AIC/AIV vs 英伟达 SM）</span>
+            <div style="display:flex; gap:6px;">
+              <span class="tag red">华为昇腾 Da Vinci</span>
+              <span class="tag green">英伟达 Hopper / Blackwell</span>
+            </div>
+          </div>
+
+          <div class="svg-stage" style="margin-bottom:14px;">
+            <svg id="vsArchSvg" viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="昇腾达芬奇与英伟达SM核心微架构对照图"></svg>
+          </div>
+
+          <div class="arch-diff-grid" id="archDiffGrid"></div>
+        </div>
+
+        <!-- Spec Benchmark Table -->
+        <div style="margin-bottom:18px;">
+          <div style="font-size:14px; font-weight:800; margin-bottom:10px;">二、单卡核心硬件规格同口径对标（Dense 稠密算力）</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>厂商 / 型号</th>
+                  <th>架构 / 定位</th>
+                  <th>BF16/FP16 Dense (T)</th>
+                  <th>FP8 Dense (T)</th>
+                  <th>FP4 Dense (T)</th>
+                  <th>HBM 容量与代数</th>
+                  <th>显存带宽</th>
+                  <th>算存拐点 (FP8/主精度)</th>
+                  <th>Scale-Up 互联</th>
+                  <th>TDP 功耗</th>
+                </tr>
+              </thead>
+              <tbody id="nvTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rack-Scale SuperPoD vs NVL72 -->
+        <div>
+          <div style="font-size:14px; font-weight:800; margin-bottom:4px;">三、系统级博弈：昇腾超节点 SuperPoD vs 英伟达 NVL72 机柜</div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">英伟达走“极致单芯能效 + 72 卡铜缆高密机柜”路线；华为受制程与光刻约束，采用“大规模光电统一总线（UB 2.0）+ 超大内存池 + PD 硬件特化”实现系统级反超。</p>
+          <div class="rack-grid">
+            <div class="rack-card" style="border-top:3px solid var(--accent-3);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="tag purple">华为 A3 超节点</span>
+                <span class="mono" style="font-size:11px; color:var(--text-dim);">384× 910C</span>
+              </div>
+              <h4 style="font-size:15px; font-weight:800;">CloudMatrix 384</h4>
+              <div class="mono" style="font-size:12px; color:var(--text); line-height:1.7;">
+                BF16 Dense: <strong>~300 PFLOPS</strong><br/>
+                总 HBM: <strong>49.2 TB</strong><br/>
+                系统功耗: <strong>~559 kW</strong>
+              </div>
+              <p style="font-size:11.5px; color:var(--text-muted);">以 5.3× 卡数换取约 1.8× 于 GB200 NVL72 的 BF16 算力与 3.6× HBM 总容量，极利于万亿 MoE 超大 EP 域。</p>
+            </div>
+
+            <div class="rack-card" style="border-top:3px solid var(--accent-4);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="tag green">英伟达 Blackwell</span>
+                <span class="mono" style="font-size:11px; color:var(--text-dim);">72× GB200</span>
+              </div>
+              <h4 style="font-size:15px; font-weight:800;">GB200 NVL72</h4>
+              <div class="mono" style="font-size:12px; color:var(--text); line-height:1.7;">
+                BF16 / FP8: <strong>180P / 360P</strong><br/>
+                总 HBM3e: <strong>13.8 TB</strong><br/>
+                系统功耗: <strong>~120 kW</strong>
+              </div>
+              <p style="font-size:11.5px; color:var(--text-muted);">单机柜 72 卡铜缆 NVLink 5 域（130 TB/s 总域带宽），单瓦能效比与单芯 FP4/FP8 密度行业标杆。</p>
+            </div>
+
+            <div class="rack-card" style="border-top:3px solid var(--accent);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="tag red">华为 2026 超节点</span>
+                <span class="mono" style="font-size:11px; color:var(--text-dim);">8,192× 950DT</span>
+              </div>
+              <h4 style="font-size:15px; font-weight:800;">Atlas 950 SuperPoD</h4>
+              <div class="mono" style="font-size:12px; color:var(--text); line-height:1.7;">
+                FP8 / FP4: <strong>8 EF / 16 EF</strong><br/>
+                总 HiZQ 2.0: <strong>~1.15 PB</strong><br/>
+                互联域: <strong>UnifiedBus 2.0</strong>
+              </div>
+              <p style="font-size:11.5px; color:var(--text-muted);">全光灵衢互联将 8,192 卡纳入统一内存语义域，配合 950PR/950DT PD 分离，兼顾低延迟与超大并发吞吐。</p>
+            </div>
+
+            <div class="rack-card" style="border-top:3px solid var(--accent-2);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="tag blue">英伟达 Ultra / Rubin</span>
+                <span class="mono" style="font-size:11px; color:var(--text-dim);">72× GB300</span>
+              </div>
+              <h4 style="font-size:15px; font-weight:800;">GB300 NVL72 / Rubin</h4>
+              <div class="mono" style="font-size:12px; color:var(--text); line-height:1.7;">
+                GB300 FP4: <strong>~1.0–1.1 EF (Dense)</strong><br/>
+                总 HBM3e: <strong>~20.7 TB</strong><br/>
+                Rubin 带宽: <strong>~19.2 TB/s/卡</strong>
+              </div>
+              <p style="font-size:11.5px; color:var(--text-muted);">GB300 显存扩至 288GB/卡且 FP4 再跃升；2026 H2 Vera Rubin 切换至 HBM4 与 NVLink 6，继续领跑单芯极限。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Software Stack & Kernel Tuning -->
+    <section id="software">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">07 · SOFTWARE STACK & KERNEL OPTIMIZATION</div>
+          <h2 class="section-title">CANN 软件栈与昇腾算子性能调优速查</h2>
+          <p class="section-subtitle">面向大模型推理与底层算子工程师的软硬协同关键抓手</p>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="panel">
+          <h3 style="font-size:15px; font-weight:700; margin-bottom:14px;">昇腾全栈软件架构分层</h3>
+          <div class="stack-layer" style="--layer-c: var(--accent);">
+            <h4>框架与推理引擎层 <span class="tag red">生态入口</span></h4>
+            <p>PyTorch (<code>torch_npu</code>)、vLLM-Ascend、SGLang-Ascend、MindSpore、MindIE；支持 DP/TP/EP/CP 并行与 PD 分离调度。</p>
+          </div>
+          <div class="stack-layer" style="--layer-c: var(--accent-2);">
+            <h4>图编译与下沉执行层 <span class="tag blue">降低 Host 开销</span></h4>
+            <p><strong>NPUGraph / ACLGraph</strong> 捕获整图静态回放消除小算子下发气泡；GE 图引擎、TorchAir（FX 图融合与静态/动态 Shape 编译）。</p>
+          </div>
+          <div class="stack-layer" style="--layer-c: var(--accent-3);">
+            <h4>算子开发与编译器层 <span class="tag purple">Kernel 生产力</span></h4>
+            <p><strong>Ascend C</strong>（精细控制 MTE/UB/Cube 流水）、<strong>Triton-Ascend</strong>、<strong>TileLang</strong>、BiSheng 毕昇编译器；支持自动核间切分与流水编排。</p>
+          </div>
+          <div class="stack-layer" style="--layer-c: var(--accent-4);">
+            <h4>CANN Runtime & 集合通信层 <span class="tag green">系统底座</span></h4>
+            <p>AscendCL Runtime、<strong>HCCL / UB-CCL</strong>（AllGather / ReduceScatter / AllToAll 通信计算掩盖）、NPU Driver 与内存池管理。</p>
+          </div>
+          <div class="stack-layer" style="--layer-c: var(--accent-5);">
+            <h4>达芬奇硬件层 <span class="tag amber">硅基算力</span></h4>
+            <p>AIC (Cube) + AIV (SIMD/SIMT Vector) + Scalar + MTE1/2/3/FixPipe + L1/L0/UB/L2 + HiBL/HiZQ HBM + UnifiedBus。</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:15px; font-weight:700; margin-bottom:14px;">昇腾算子调优 5 条核心实战准则</h3>
+          <div class="tip-card">
+            <h4>1. 打满全部物理核（Wave 平衡与尾波消除）</h4>
+            <p>根据目标芯片核数（如 910B3 为 20 AIC / 40 AIV，950DT 为 64 VCore）合理切分 <code>bm / q_chunk</code>，让 Grid 大小尽量是物理核数的整数倍，避免最后一次 Wave 仅少数核工作造成长尾延迟。</p>
+          </div>
+          <div class="tip-card">
+            <h4>2. MTE 搬运与计算双缓冲（Double Buffering）</h4>
+            <p>UB 容量有限（910B 约 192KB/AIV），切分 Tile 时预留乒乓双缓冲空间，使 <code>MTE2</code>（GM→UB 读）、<code>Vector/Cube</code> 计算、<code>MTE3</code>（UB→GM 写）三条硬件队列严格重叠掩盖。</p>
+          </div>
+          <div class="tip-card">
+            <h4>3. 32B / 512B 内存对齐与 Bank Conflict 规避</h4>
+            <p>达芬奇 Vector/MTE 单元按 32 字节（256-bit）块对齐访问，HBM/L2 突发访存偏好 512B 对齐；连续访存并合理设置 stride 可避免 UB Bank 冲突与非对齐回退开销。</p>
+          </div>
+          <div class="tip-card">
+            <h4>4. 算子融合减少 GM 往返 & FP8/HiF8 降带宽</h4>
+            <p>Decode 阶段极度 Memory-Bound：将 QKNorm + RoPE + KV Quant & Scatter 等小算子融合进单次 UB 驻留执行，并利用 950 原生 FP8/HiF8/MXFP4 KV Cache 将访存流量减半。</p>
+          </div>
+          <div class="tip-card">
+            <h4>5. NPUGraph 固化静态调度表（Zero Online Autotune）</h4>
+            <p>在 NPUGraph 静态图捕获与回放场景下，采用离线 Profile 得到的确定性静态 Launch Schedule，消除运行时 dispatch 抖动与动态选优开销。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <strong>数据口径说明：</strong>本页面综合华为全联接大会（HC 2025 / HC 2026）公开披露信息、昇腾 CANN/Ascend C 官方文档及 SemiAnalysis 等行业公开技术报告整理。标有 <code>~</code> 的数值为行业公开估算区间或不同子版本/频段典型值；960 / 970 为官方路线图规划规格，最终量产参数以华为正式发布为准。
+        </div>
+        <div class="mono">Huawei Ascend Technical Atlas · 2026</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    /* ============================================================
+       Dataset — Huawei Ascend Full Lineup (2019–2028)
+    ============================================================ */
+    const CHIPS = [
+      {
+        id: '310', name: '昇腾 310', badge: '边缘初代', category: 'edge', year: 2019, yearLabel: '2019',
+        arch: 'Da Vinci Lite (12nm)', cores: '2 AI Core (AIC/AIV合设)',
+        fp16: 8, fp8: 0, fp4: 0, int8: 16,
+        hbmCap: 8, hbmCapLabel: '8 GB LPDDR4x (板卡)', hbmBw: 0.05, hbmBwLabel: '~50 GB/s',
+        interconnect: 'PCIe 3.0', tdp: 8, tdpLabel: '8 W',
+        systems: 'Atlas 200 加速模块 / Atlas 300I 推理卡',
+        highlights: ['极致低功耗 8W 边缘 AI SoC', '集成 8 核 ARM A55 与 DVPP 硬件视频编解码', '开启昇腾达芬奇架构端边云统一生态']
+      },
+      {
+        id: '910a', name: '昇腾 910A', badge: '云端初代', category: 'train', year: 2019, yearLabel: '2019',
+        arch: 'Da Vinci Max (7nm+ EUV)', cores: '32 AI Core (合设)',
+        fp16: 320, fp8: 0, fp4: 0, int8: 640,
+        hbmCap: 32, hbmCapLabel: '32 GB HBM2', hbmBw: 1.2, hbmBwLabel: '1.2 TB/s',
+        interconnect: 'HCCS + PCIe 4.0 + 100G RoCE', tdp: 310, tdpLabel: '310 W',
+        systems: 'Atlas 300T / Atlas 800 训练服务器 (9000)',
+        highlights: ['单芯集成 32 个达芬奇 Max AI Core，Cube 与 Vector 位于同一核内', '32GB HBM2 + 1.2 TB/s 显存带宽，FP16 达 256–320 TFLOPS', '集成片上 100GbE RoCE 与 HCCS 高速互联']
+      },
+      {
+        id: '310p', name: '昇腾 310P / 300I Duo', badge: '推理主力', category: 'edge', year: 2021, yearLabel: '2021',
+        arch: 'Da Vinci V200 (7nm级)', cores: '8–10 AI Core/芯 (Duo 双芯)',
+        fp16: 140, fp8: 0, fp4: 0, int8: 280,
+        hbmCap: 96, hbmCapLabel: '96 GB LPDDR4X (Duo双芯)', hbmBw: 0.408, hbmBwLabel: '408 GB/s (Duo)',
+        interconnect: 'PCIe 4.0 x8/x16', tdp: 150, tdpLabel: '150 W (Duo) / 72 W (300V Pro)',
+        systems: 'Atlas 300I Duo / Atlas 300V Pro / Atlas 800I',
+        highlights: ['单颗 310P 提供 70T FP16 / 140T INT8；Atlas 300I Duo 双芯翻倍至 140T FP16 + 96GB 大内存', '内置强悍 DVPP 硬件视频编解码，Atlas 300V Pro 擅长多路 4K 视频实时解析', '310B 面向极致性价比边缘盒子与端侧推理']
+      },
+      {
+        id: '910b4', name: '昇腾 910B4', badge: 'A2 推理版', category: 'train', year: 2023, yearLabel: '2023',
+        arch: 'Da Vinci V220 (分离 1:2)', cores: '20 AIC + 40 AIV',
+        fp16: 280, fp8: 0, fp4: 0, int8: 560,
+        hbmCap: 32, hbmCapLabel: '32 GB HBM2e', hbmBw: 0.8, hbmBwLabel: '~0.8–1.2 TB/s',
+        interconnect: 'PCIe 4.0 / HCCS', tdp: 280, tdpLabel: '~280–310 W',
+        systems: 'Atlas 300I A2 / Atlas 800I A2 推理服务器',
+        highlights: ['910B 家族高性价比推理分档，20 AIC + 40 AIV 分离架构', '32GB HBM2e 满足中小规模模型与多卡张量并行推理', '无原生 FP8 硬件单元，主力运行 BF16/FP16 与 W8A8 INT8 量化']
+      },
+      {
+        id: '910b3', name: '昇腾 910B3', badge: 'A2 主力卡', category: 'train', year: 2023, yearLabel: '2023',
+        arch: 'Da Vinci V220 (分离 1:2)', cores: '20 AIC + 40 AIV',
+        fp16: 313, fp8: 0, fp4: 0, int8: 626,
+        hbmCap: 64, hbmCapLabel: '64 GB HBM2e', hbmBw: 1.6, hbmBwLabel: '1.6 TB/s',
+        interconnect: 'HCCS 392 GB/s (7×56GB/s)', tdp: 350, tdpLabel: '~310–350 W',
+        systems: 'Atlas 800T A2 / Atlas 800I A2 (主力出货型号)',
+        highlights: ['国产大模型训练与推理存量最大的主力卡之一，64GB HBM2e + 1.6 TB/s', 'AIC 与 AIV 1:2 物理分离，支持 Cube 与 Vector 独立异步调度与融合流水', '片上 L2 Cache 192MB，单 AIV 配 192KB Unified Buffer，单 AIC 配 512KB L1']
+      },
+      {
+        id: '910b2', name: '昇腾 910B2', badge: 'A2 高配', category: 'train', year: 2023, yearLabel: '2023',
+        arch: 'Da Vinci V220 (分离 1:2)', cores: '24 AIC + 48 AIV',
+        fp16: 376, fp8: 0, fp4: 0, int8: 752,
+        hbmCap: 64, hbmCapLabel: '64 GB HBM2e', hbmBw: 1.6, hbmBwLabel: '1.6 TB/s',
+        interconnect: 'HCCS 392 GB/s', tdp: 350, tdpLabel: '~350 W',
+        systems: 'Atlas 800T A2 高配训练节点',
+        highlights: ['开启 24 个 AIC 与 48 个 AIV 核心，FP16/BF16 稠密算力达 376 TFLOPS', '64GB HBM2e 与 1.6 TB/s 带宽，兼顾大模型预训练与长上下文推理', '全互联 8 卡 HCCS 拓扑支持高效 TP=8 通信']
+      },
+      {
+        id: '910b1', name: '昇腾 910B1', badge: 'A2 满血版', category: 'train', year: 2023, yearLabel: '2023',
+        arch: 'Da Vinci V220 (分离 1:2)', cores: '24 AIC + 48 AIV (高频)',
+        fp16: 400, fp8: 0, fp4: 0, int8: 800,
+        hbmCap: 64, hbmCapLabel: '64 GB HBM2e', hbmBw: 1.6, hbmBwLabel: '1.6 TB/s',
+        interconnect: 'HCCS 392 GB/s', tdp: 400, tdpLabel: '~350–400 W',
+        systems: 'Atlas 800T A2 旗舰训练集群',
+        highlights: ['910B 系列最高频率满血档位（公开口径约 380–414 TFLOPS FP16）', '24 AIC + 48 AIV 与 64GB HBM2e，支撑千亿参数基座模型训练', 'CANN 生态成熟度高，PyTorch / vLLM-Ascend 适配完善']
+      },
+      {
+        id: '910c', name: '昇腾 910C', badge: 'A3 双芯合封', category: 'train', year: 2025, yearLabel: '2025',
+        arch: 'Dual-Die Chiplet (分离 1:2)', cores: '~48 AIC + 96 AIV (双 Die)',
+        fp16: 800, fp8: 0, fp4: 0, int8: 1600,
+        hbmCap: 128, hbmCapLabel: '128 GB HBM2e (8-stack)', hbmBw: 3.2, hbmBwLabel: '3.2 TB/s',
+        interconnect: 'UB 灵衢一代 (超节点全互联)', tdp: 400, tdpLabel: '~350–400 W',
+        systems: 'Atlas 900 A3 / CloudMatrix 384 超节点',
+        highlights: ['通过先进封装合封两颗 910B 级计算 Die，BF16 算力翻倍至 ~780–800 TFLOPS', '128GB HBM + 3.2 TB/s 带宽，直接对标 H100/H200 级显存吞吐区间', 'CloudMatrix 384 将 384 颗 910C 全互联，实现 ~300 PFLOPS BF16 与 49.2 TB HBM']
+      },
+      {
+        id: '950pr', name: '昇腾 950PR', badge: 'Prefill / 推荐', category: 'next', year: 2026, yearLabel: '2026 H1',
+        arch: 'Da Vinci Gen4 (SIMD+SIMT)', cores: '新一代 Cube + SIMD/SIMT VCore',
+        fp16: 500, fp8: 1000, fp4: 2000, int8: 1000,
+        hbmCap: 128, hbmCapLabel: '128 GB HiBL 1.0 (自研)', hbmBw: 1.6, hbmBwLabel: '1.6 TB/s',
+        interconnect: 'UnifiedBus 2.0 (2 TB/s)', tdp: 400, tdpLabel: '~400 W',
+        systems: 'Atlas 950 Prefill 池 / 推荐推理节点',
+        highlights: ['首次原生支持 FP8 / MXFP8 / 华为自研 HiF8 (1 PFLOPS) 与 MXFP4 (2 PFLOPS)', '搭载华为自研低成本高容量 HBM：HiBL 1.0（128GB / 1.6 TB/s），精准匹配算力密集型 Prefill 与推荐', '引入 SIMD+SIMT 双编程范式，大幅改善稀疏路由与动态控制流效率']
+      },
+      {
+        id: '950dt', name: '昇腾 950DT', badge: 'Decode / 训练主力', category: 'next', year: 2026, yearLabel: '2026 H2',
+        arch: 'Da Vinci Gen4 (SIMD+SIMT)', cores: '新一代 Cube + 64 VCore (SIMT)',
+        fp16: 500, fp8: 1000, fp4: 2000, int8: 1000,
+        hbmCap: 144, hbmCapLabel: '144 GB HiZQ 2.0 (自研)', hbmBw: 4.0, hbmBwLabel: '4.0 TB/s',
+        interconnect: 'UnifiedBus 2.0 (2 TB/s)', tdp: 500, tdpLabel: '~500 W',
+        systems: 'Atlas 950 SuperPoD (8,192 卡超节点)',
+        highlights: ['搭载华为自研高带宽 HBM：HiZQ 2.0（144GB / 4.0 TB/s），专为 Memory-Bound Decode 与大模型训练打造', '原生 FP8 / HiF8 (1 PFLOPS) + FP4 (2 PFLOPS)，配合 FP8 KV Cache 显著降低 Decode 访存压力', '64 个 Vector Core + SIMD/SIMT 架构，通过 NPUGraph 静态调度可打满全核实现微秒级融合算子延迟']
+      },
+      {
+        id: '960', name: '昇腾 960 (路线图)', badge: '2027 规划', category: 'next', year: 2027, yearLabel: '2027',
+        arch: 'Da Vinci Gen5 Chiplet', cores: '规模翻倍 · 支持 HiF4',
+        fp16: 1000, fp8: 2000, fp4: 4000, int8: 2000,
+        hbmCap: 288, hbmCapLabel: '~288 GB 自研 HBM', hbmBw: 9.6, hbmBwLabel: '~9.6 TB/s',
+        interconnect: 'UB 2.0 + NPO 近封装光学', tdp: 600, tdpLabel: '液冷规划',
+        systems: 'Atlas 960 / 960E SuperPoD (4,096–15,488 卡)',
+        highlights: ['延续“一年一代、算力翻倍”节奏：FP8 翻倍至 2 PFLOPS，FP4 达 4 PFLOPS 并新增 HiF4 精度', '显存容量与带宽大幅跃升（~288GB / ~9.6 TB/s），进一步拉低 Decode 算存拐点', 'Atlas 960E 引入 NPO 近封装光学，单超节点 4,096 卡提供 8 EFLOPS FP8 与 1 PB HBM']
+      },
+      {
+        id: '970', name: '昇腾 970 (路线图)', badge: '2028 规划', category: 'next', year: 2028, yearLabel: '2028',
+        arch: 'Da Vinci Gen6', cores: '下一代超算核集群',
+        fp16: 2000, fp8: 4000, fp4: 8000, int8: 4000,
+        hbmCap: 512, hbmCapLabel: '规划升级 (待公布)', hbmBw: 14.0, hbmBwLabel: '规划升级 (~14+ TB/s)',
+        interconnect: '下一代全光灵衢总线', tdp: 700, tdpLabel: '全液冷规划',
+        systems: 'Atlas 970 SuperPoD / 百万卡 SuperCluster',
+        highlights: ['官方 HC 2025 公布的 2028 目标：FP8 达 4 PFLOPS，FP4 达 8 PFLOPS', '全面面向万亿至十万亿级多模态 Agentic AI 模型训练与推理', '与 950 / 960 保持统一 CANN + UnifiedBus 内存语义演进']
+      }
+    ];
+
+    /* Roadmap Milestones */
+    const ROADMAP_IDS = ['310', '910a', '310p', '910b3', '910c', '950pr', '950dt', '960', '970'];
+
+    /* ============================================================
+       1. Render Roadmap Timeline & Inspector
+    ============================================================ */
+    let activeRoadmapId = '950dt';
+
+    function renderRoadmap() {
+      const strip = document.getElementById('timelineStrip');
+      strip.innerHTML = ROADMAP_IDS.map(id => {
+        const c = CHIPS.find(x => x.id === id);
+        const headline = c.fp8 ? `${(c.fp8/1000).toFixed(0)}P FP8 · ${c.hbmBwLabel}` : `${c.fp16}T FP16 · ${c.hbmCap}GB`;
+        return `
+          <button class="tl-node ${id === activeRoadmapId ? 'active' : ''}" data-id="${id}" type="button">
+            <div class="tl-year mono">${c.yearLabel}</div>
+            <div class="tl-name">${c.name.replace(' (路线图)', '')}</div>
+            <div class="tl-metric mono">${headline}</div>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('.tl-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRoadmapId = btn.dataset.id;
+          renderRoadmap();
+        });
+      });
+
+      const chip = CHIPS.find(x => x.id === activeRoadmapId);
+      const ridgeFp16 = chip.hbmBw > 0 ? (chip.fp16 / chip.hbmBw).toFixed(0) : '—';
+      const ridgeFp8 = (chip.fp8 && chip.hbmBw > 0) ? (chip.fp8 / chip.hbmBw).toFixed(0) : null;
+
+      document.getElementById('roadmapInspector').innerHTML = `
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="tag red">${chip.badge}</span>
+            <span class="tag blue mono">${chip.yearLabel}</span>
+            <span class="tag purple">${chip.arch}</span>
+          </div>
+          <h3 style="font-size:22px; font-weight:800; margin-bottom:6px;">${chip.name}</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">代表系统形态：<strong style="color:var(--text);">${chip.systems}</strong></p>
+          <ul class="detail-list">
+            ${chip.highlights.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">关键硬件参数快照</div>
+          <div class="spec-kv-grid">
+            <div class="spec-kv"><div class="k">计算核心配置</div><div class="v">${chip.cores}</div></div>
+            <div class="spec-kv"><div class="k">BF16 / FP16 算力</div><div class="v mono">${chip.fp16} TFLOPS</div></div>
+            <div class="spec-kv"><div class="k">FP8 / HiF8 算力</div><div class="v mono">${chip.fp8 ? chip.fp8 + ' TFLOPS' : '无原生 FP8'}</div></div>
+            <div class="spec-kv"><div class="k">FP4 / INT8 算力</div><div class="v mono">${chip.fp4 ? chip.fp4 + 'T FP4' : chip.int8 + 'T INT8'}</div></div>
+            <div class="spec-kv"><div class="k">显存容量与类型</div><div class="v mono">${chip.hbmCapLabel}</div></div>
+            <div class="spec-kv"><div class="k">显存峰值带宽</div><div class="v mono">${chip.hbmBwLabel}</div></div>
+            <div class="spec-kv"><div class="k">片间互联总线</div><div class="v">${chip.interconnect}</div></div>
+            <div class="spec-kv"><div class="k">算存比拐点 (Ridge)</div><div class="v mono">${ridgeFp8 ? ridgeFp8 + ' (FP8) / ' + ridgeFp16 + ' (BF16)' : ridgeFp16 + ' FLOPs/B'}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       2. Interactive Da Vinci Architecture SVG + Pipeline Animator
+    ============================================================ */
+    const ARCH_GENS = {
+      '910b': {
+        badge: 'Da Vinci V220 · 1 AIC : 2 AIV 物理分离（910B / 910C）',
+        hbmLabel: 'Global Memory · 64GB HBM2e (1.6 TB/s) / 910C 128GB (3.2 TB/s)',
+        l2Label: 'Shared L2 Cache · 192 MB (高速片上共享缓存)',
+        aicTitle: 'AI Cube Core (AIC) × 20~24（910C 双 Die × 48）',
+        aivTitle: 'AI Vector Core (AIV) × 40~48（1 AIC 对应 2 AIV）',
+        l1Size: 'L1 Buffer · 512 KB',
+        l0ab: 'L0A 64KB  |  L0B 64KB',
+        cubeSpec: 'Cube 16×16×16 MAC · FP16 / BF16 / INT8',
+        l0cSize: 'L0C Buffer · 128 KB (FP32 累加)',
+        ubSize: 'Unified Buffer (UB) · 192 KB / AIV',
+        vecSpec: 'Vector SIMD Engine · 256B/cycle',
+        interLabel: 'HCCS 392 GB/s (910B) / UB 灵衢一代 (910C)'
+      },
+      '950dt': {
+        badge: 'Da Vinci Gen4 · SIMD + SIMT 双模 · 64 VCore · 原生 FP8/FP4',
+        hbmLabel: '自研 HBM · 950DT: 144GB HiZQ 2.0 (4.0 TB/s) | 950PR: 128GB HiBL 1.0 (1.6 TB/s)',
+        l2Label: '新一代高带宽分布式 L2 Cache + 全局内存语义引擎',
+        aicTitle: 'AI Cube Engine (AIC) · 原生 HiF8 / FP8 / MXFP4',
+        aivTitle: 'AI Vector Engine (64 VCore · SIMD + SIMT 双模)',
+        l1Size: 'L1 Staging Buffer (高吞吐多 Bank)',
+        l0ab: 'L0A / L0B (支持 FP8/FP4 压缩馈送)',
+        cubeSpec: 'Cube Matrix Unit · 1P FP8 / 2P FP4',
+        l0cSize: 'L0C 累加缓冲 + 硬件量化后处理',
+        ubSize: 'Unified Buffer + SIMT 线程寄存器文件',
+        vecSpec: 'SIMD 向量 + SIMT 线程级并行（优化分支/MoE）',
+        interLabel: 'UnifiedBus 2.0 灵衢互联 · 2 TB/s · RTT ~2 μs'
+      },
+      '910a': {
+        badge: 'Da Vinci Max · 32 AI Core（Cube/Vector 合设一体）',
+        hbmLabel: 'Global Memory · 32 GB HBM2 (1.2 TB/s)',
+        l2Label: 'Shared L2 Buffer · 32 MB',
+        aicTitle: 'AI Core (×32) · 内部集成 Cube + Vector + Scalar',
+        aivTitle: '同核内 Vector 单元（共享 MTE 与控制流）',
+        l1Size: 'L1 Buffer · 1 MB',
+        l0ab: 'L0A 64KB  |  L0B 64KB',
+        cubeSpec: 'Cube 16×16×16 · FP16 (4096 MAC/cycle)',
+        l0cSize: 'L0C Buffer · 256 KB',
+        ubSize: 'Unified Buffer (UB) · 256 KB',
+        vecSpec: 'Vector SIMD 单元 (FP16 / FP32 / INT8)',
+        interLabel: 'HCCS + 片上 100GbE RoCE + PCIe 4.0'
+      }
+    };
+
+    const MODULE_DOCS = {
+      hbm: {
+        title: 'Global Memory (HBM / HiBL / HiZQ)',
+        tag: '片外高带宽主存',
+        desc: '存放模型权重、激活张量与 KV Cache。910B 采用 64GB HBM2e（1.6 TB/s），910C 升级至 128GB（3.2 TB/s）；950 系列全面转向华为自研 HBM——950PR 使用低成本 HiBL 1.0（128GB / 1.6 TB/s），950DT 使用带定制逻辑底座的 HiZQ 2.0（144GB / 4.0 TB/s）。',
+        tips: ['LLM Decode 与 RMSNorm/RoPE 等算子高度受限于 HBM 带宽', '访存尽量满足 512B 连续突发对齐，避免离散 Gather 导致有效带宽骤降', '950 原生 FP8/HiF8 KV Cache 可将 Decode 访存流量压缩 50%']
+      },
+      l2: {
+        title: 'Shared L2 Cache / 统一片上缓存',
+        tag: '核间共享缓存',
+        desc: '位于 HBM 与各 AIC/AIV 之间，缓存高频复用的权重分块与核间交互中间结果（如 910B 容量达 192 MB）。在融合算子（如 FlashAttention、Fused MoE）中，AIC 与 AIV 通过 L2/GM 传递中间张量，高 L2 命中率可避免落盘 HBM。',
+        tips: ['合理设计 Block 调度顺序（如 L2 Swizzle）可大幅提升 GEMM 权重复用率', 'AIC→AIV 融合算子应将中间工作集控制在 L2 容量内以防止抖动']
+      },
+      mte2: {
+        title: 'MTE2 (Memory Transfer Engine 2)',
+        tag: 'GM/L2 → 片上搬运 DMA',
+        desc: '专用异步数据搬运引擎，负责将数据从 Global Memory / L2 搬入片上 L1 Buffer 或 Unified Buffer (UB)，同时支持格式转换（ND↔NZ）与 Padding 填充，与 Cube/Vector 计算队列完全并行。',
+        tips: ['通过 Double Buffering（乒乓缓冲）让 MTE2 预取下一块 Tile 掩盖访存延迟', '避免过小的碎块搬运，防止 DMA 启动开销占比过高']
+      },
+      l1: {
+        title: 'L1 Buffer（Cube 侧一级暂存）',
+        tag: '片上软件管理 SRAM',
+        desc: '软件显式管理的高速片上静态内存（910B 每 AIC 为 512 KB），充当 HBM/L2 与 L0A/L0B 之间的矩阵分块蓄水池，允许多次复用左/右矩阵 Tile 减少片外带宽消耗。',
+        tips: ['在大 K 维 GEMM 中缓存高频复用的 A 或 B 矩阵块，最大化 L1 命中', '需与 L0A/L0B 切分尺寸对齐以维持 MTE1 持续满载喂数']
+      },
+      mte1: {
+        title: 'MTE1 (L1 → L0A/L0B 搬运引擎)',
+        tag: '片内高频矩阵馈送',
+        desc: '负责将矩阵分块从 L1 Buffer 搬运至 Cube 专用的 L0A 与 L0B 缓冲，并在搬运过程中完成硬件转置与分形（Fractal）重排，保障 Cube 阵列每周期不空转。',
+        tips: ['L1→L0 带宽远高于 HBM→L1，是隐藏矩阵重排开销的关键流水级']
+      },
+      cube: {
+        title: 'Cube 矩阵计算单元 (16×16×16 MAC)',
+        tag: '核心稠密算力引擎',
+        desc: '达芬奇架构标志性的 3D 立方体矩阵乘加阵列，单周期可完成 16×16×16（4,096 次）FP16/BF16 乘加；在昇腾 950 代际原生扩展至 FP8 / HiF8（单卡 1 PFLOPS）与 MXFP4（2 PFLOPS），累加精度保持在 FP32。',
+        tips: ['M/N/K 维度尽量满足 16 的倍数对齐以发挥 100% 阵列利用率', 'L0A/L0B 输入 → Cube 计算 → L0C 累加通过独立指令流水并行']
+      },
+      fixpipe: {
+        title: 'L0C Buffer & FixPipe 后处理管道',
+        tag: '累加与随路量化写回',
+        desc: 'L0C 保存 Cube 输出的 FP32 高精度累加结果（910B 为 128 KB）。FixPipe 硬件单元在将 L0C 数据写回 GM/L2 或 L1 的“随路”过程中，直接完成高精度转低精度（Cast）、反量化/量化、Bias Add 与激活（ReLU 等），免去额外搬运。',
+        tips: ['善用 FixPipe 融合 Dequant + Bias + Cast，可显著节省 AIV 和 UB 带宽']
+      },
+      ub: {
+        title: 'Unified Buffer (UB · AIV 片上草稿纸)',
+        tag: 'Vector 专属高速 SRAM',
+        desc: 'Vector Core 的所有输入/输出操作数均须驻留在 UB 中（910B 每 AIV 约 192 KB，多 Bank 架构）。所有逐元素运算、归约、RMSNorm、RoPE、Softmax、FP8 量化均直接在 UB 内高速执行。',
+        tips: ['UB 空间紧俏，需精细规划 Tile 大小并预留双缓冲（通常单缓冲可用约半容量）', '地址按 32B 对齐，避免跨 Bank 冲突与不必要的临时缓冲拷贝']
+      },
+      vector: {
+        title: 'Vector 单元 (SIMD → 950 代 SIMD+SIMT)',
+        tag: '通用向量与融合计算',
+        desc: '承担非矩阵运算（RMSNorm、LayerNorm、Softmax、SwiGLU、RoPE、量化/反量化等）。910B 起每个 AIC 配对 2 个独立 AIV 提升向量/矩阵算力比；950 系列升级为 64 VCore 并引入 **SIMD + SIMT 双编程模型**，大幅提升 MoE 路由、稀疏索引与不规则分支效率。',
+        tips: ['950DT 上有 64 个 Vector Core，如 T=128 时选 bm=2 可生成 64 个 block 精准打满全核', '尽量把 QKNorm + RoPE + KV Quant 融合成单次 UB 驻留 kernel']
+      },
+      mte3: {
+        title: 'MTE3 (UB → GM/L2 写回引擎)',
+        tag: '片上结果异步写回',
+        desc: '专职将 Vector 计算结果从 Unified Buffer (UB) 异步写回 L2/GM（或 L1），支持原子加与步长写回，与下一轮 MTE2 加载及 Vector 计算并发执行。',
+        tips: ['尽量合并连续写回事务，避免细粒度非连续 Scatter 压垮写合并队列']
+      },
+      scalar: {
+        title: 'Scalar 标量控制单元 & 指令发射队列',
+        tag: '核心大脑与流水同步',
+        desc: '每个 AIC 与 AIV 均配备独立 Scalar 单元，负责循环控制、Tiling 参数解析、地址偏移计算、条件分支，并将异步指令分发至 MTE1/MTE2/MTE3/Cube/Vector 各自硬件队列，通过事件同步（Pipe Barrier / SetFlag-WaitFlag）保障数据依赖正确。',
+        tips: ['在 NPUGraph 场景下使用静态 Launch Schedule 可减少 Scalar 与 Host 调度开销']
+      },
+      interconnect: {
+        title: '片间互联 (HCCS → UnifiedBus 2.0)',
+        tag: '超节点扩展基石',
+        desc: '910B 采用 HCCS（单卡 392 GB/s）；910C 与 950/960 全面演进至灵衢 UnifiedBus（UB 2.0 单卡达 2 TB/s、端口 1.6 Tbps、RTT ~2 μs），统一十余种互联协议并实现跨机柜全局内存语义编址。',
+        tips: ['超大 EP/TP 并行与 PD 分离 KV Cache 传输的核心基础设施']
+      }
+    };
+
+    let currentArchGen = '910b';
+    let currentFlow = 'cube';
+    let selectedMod = 'cube';
+
+    function renderDaVinciSvg() {
+      const g = ARCH_GENS[currentArchGen];
+      document.getElementById('archGenBadge').textContent = g.badge;
+      const svg = document.getElementById('davinciSvg');
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+      const cText = isLight ? '#0f172a' : '#f1f5f9';
+      const cMuted = isLight ? '#475569' : '#94a3b8';
+      const cBox = isLight ? '#ffffff' : '#111a2e';
+      const cGroup = isLight ? '#f1f5f9' : '#0b1220';
+      const cBorder = isLight ? 'rgba(15,23,42,0.16)' : 'rgba(148,163,184,0.25)';
+
+      const cRed = isLight ? '#c8102e' : '#f43f5e';
+      const cBlue = isLight ? '#0284c7' : '#38bdf8';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+      const cGreen = isLight ? '#059669' : '#34d399';
+      const cAmber = isLight ? '#d97706' : '#fbbf24';
+
+      const showCubeFlow = currentFlow === 'cube' || currentFlow === 'fused';
+      const showVecFlow = currentFlow === 'vector' || currentFlow === 'fused';
+      const showFusedFlow = currentFlow === 'fused';
+
+      const sel = id => selectedMod === id ? 'svg-block selected' : 'svg-block';
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cRed}" />
+          </marker>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cBlue}" />
+          </marker>
+          <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cGreen}" />
+          </marker>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cAmber}" />
+          </marker>
+        </defs>
+
+        <!-- HBM Layer -->
+        <g class="${sel('hbm')}" data-mod="hbm">
+          <rect class="frame" x="18" y="14" width="744" height="50" rx="10" fill="${cBox}" stroke="${cBlue}" stroke-width="1.5"/>
+          <text x="34" y="36" fill="${cBlue}" font-size="12" font-weight="700">HBM / GLOBAL MEMORY (GM)</text>
+          <text x="34" y="53" fill="${cText}" font-size="12" font-family="ui-monospace,monospace">${g.hbmLabel}</text>
+          <text x="748" y="43" text-anchor="end" fill="${cMuted}" font-size="11">点击查看详情</text>
+        </g>
+
+        <!-- L2 Cache Layer -->
+        <g class="${sel('l2')}" data-mod="l2">
+          <rect class="frame" x="18" y="80" width="744" height="44" rx="10" fill="${cBox}" stroke="${cPurple}" stroke-width="1.5"/>
+          <text x="34" y="100" fill="${cPurple}" font-size="12" font-weight="700">SHARED L2 CACHE</text>
+          <text x="172" y="100" fill="${cText}" font-size="12" font-family="ui-monospace,monospace">${g.l2Label}</text>
+          <text x="34" y="116" fill="${cMuted}" font-size="11">核间数据交换与高频权重缓存 · AIC 与 AIV 融合数据中转</text>
+        </g>
+
+        <!-- AIC Container -->
+        <rect x="18" y="142" width="366" height="296" rx="12" fill="${cGroup}" stroke="${cBorder}" stroke-width="1.2" stroke-dasharray="${currentArchGen === '910a' ? '4 4' : 'none'}"/>
+        <text x="32" y="164" fill="${cRed}" font-size="12" font-weight="800">${g.aicTitle}</text>
+
+        <!-- AIV Container -->
+        <rect x="398" y="142" width="364" height="296" rx="12" fill="${cGroup}" stroke="${cBorder}" stroke-width="1.2" stroke-dasharray="${currentArchGen === '910a' ? '4 4' : 'none'}"/>
+        <text x="412" y="164" fill="${cGreen}" font-size="12" font-weight="800">${g.aivTitle}</text>
+
+        <!-- AIC Internals: MTE2 -->
+        <g class="${sel('mte2')}" data-mod="mte2">
+          <rect class="frame" x="34" y="178" width="108" height="42" rx="8" fill="${cBox}" stroke="${cBlue}" stroke-width="1.3"/>
+          <text x="88" y="197" text-anchor="middle" fill="${cBlue}" font-size="12" font-weight="700">MTE2</text>
+          <text x="88" y="212" text-anchor="middle" fill="${cMuted}" font-size="10">GM/L2 → L1</text>
+        </g>
+
+        <!-- AIC Internals: L1 -->
+        <g class="${sel('l1')}" data-mod="l1">
+          <rect class="frame" x="158" y="178" width="210" height="42" rx="8" fill="${cBox}" stroke="${cPurple}" stroke-width="1.3"/>
+          <text x="263" y="197" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">${g.l1Size}</text>
+          <text x="263" y="212" text-anchor="middle" fill="${cMuted}" font-size="10">软件显式管理矩阵暂存 SRAM</text>
+        </g>
+
+        <!-- AIC Internals: MTE1 + L0A/L0B -->
+        <g class="${sel('mte1')}" data-mod="mte1">
+          <rect class="frame" x="34" y="236" width="108" height="42" rx="8" fill="${cBox}" stroke="${cBlue}" stroke-width="1.3"/>
+          <text x="88" y="255" text-anchor="middle" fill="${cBlue}" font-size="12" font-weight="700">MTE1</text>
+          <text x="88" y="270" text-anchor="middle" fill="${cMuted}" font-size="10">L1 → L0A/L0B</text>
+        </g>
+        <g class="${sel('cube')}" data-mod="cube">
+          <rect class="frame" x="158" y="236" width="210" height="36" rx="8" fill="${cBox}" stroke="${cRed}" stroke-width="1.3"/>
+          <text x="263" y="258" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="700" font-family="ui-monospace,monospace">${g.l0ab}</text>
+        </g>
+
+        <!-- AIC Internals: Cube Engine -->
+        <g class="${sel('cube')}" data-mod="cube">
+          <rect class="frame" x="34" y="288" width="334" height="58" rx="10" fill="${isLight ? 'rgba(200,16,46,0.07)' : 'rgba(244,63,94,0.12)'}" stroke="${cRed}" stroke-width="1.8"/>
+          <text x="201" y="312" text-anchor="middle" fill="${cRed}" font-size="14" font-weight="800">CUBE 矩阵计算阵列</text>
+          <text x="201" y="332" text-anchor="middle" fill="${cText}" font-size="11.5" font-family="ui-monospace,monospace">${g.cubeSpec}</text>
+        </g>
+
+        <!-- AIC Internals: L0C & FixPipe -->
+        <g class="${sel('fixpipe')}" data-mod="fixpipe">
+          <rect class="frame" x="34" y="362" width="214" height="60" rx="8" fill="${cBox}" stroke="${cAmber}" stroke-width="1.4"/>
+          <text x="141" y="384" text-anchor="middle" fill="${cAmber}" font-size="12" font-weight="700">L0C + FixPipe</text>
+          <text x="141" y="400" text-anchor="middle" fill="${cText}" font-size="10.5">${g.l0cSize}</text>
+          <text x="141" y="414" text-anchor="middle" fill="${cMuted}" font-size="10">随路 Cast / 量化 / Bias 写回</text>
+        </g>
+
+        <!-- AIC Scalar -->
+        <g class="${sel('scalar')}" data-mod="scalar">
+          <rect class="frame" x="260" y="362" width="108" height="60" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.3"/>
+          <text x="314" y="388" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">Scalar</text>
+          <text x="314" y="405" text-anchor="middle" fill="${cMuted}" font-size="10">控制流 / 发射</text>
+        </g>
+
+        <!-- AIV Internals: MTE2 & MTE3 -->
+        <g class="${sel('mte2')}" data-mod="mte2">
+          <rect class="frame" x="414" y="178" width="160" height="42" rx="8" fill="${cBox}" stroke="${cBlue}" stroke-width="1.3"/>
+          <text x="494" y="197" text-anchor="middle" fill="${cBlue}" font-size="12" font-weight="700">MTE2 (Load)</text>
+          <text x="494" y="212" text-anchor="middle" fill="${cMuted}" font-size="10">GM/L2 → Unified Buffer</text>
+        </g>
+        <g class="${sel('mte3')}" data-mod="mte3">
+          <rect class="frame" x="588" y="178" width="158" height="42" rx="8" fill="${cBox}" stroke="${cAmber}" stroke-width="1.3"/>
+          <text x="667" y="197" text-anchor="middle" fill="${cAmber}" font-size="12" font-weight="700">MTE3 (Store)</text>
+          <text x="667" y="212" text-anchor="middle" fill="${cMuted}" font-size="10">Unified Buffer → GM/L2</text>
+        </g>
+
+        <!-- AIV Internals: Unified Buffer -->
+        <g class="${sel('ub')}" data-mod="ub">
+          <rect class="frame" x="414" y="236" width="332" height="50" rx="8" fill="${cBox}" stroke="${cPurple}" stroke-width="1.5"/>
+          <text x="580" y="258" text-anchor="middle" fill="${cPurple}" font-size="12.5" font-weight="700">${g.ubSize}</text>
+          <text x="580" y="275" text-anchor="middle" fill="${cMuted}" font-size="10.5">多 Bank 高速草稿纸 · 双缓冲乒乓流水核心载体</text>
+        </g>
+
+        <!-- AIV Internals: Vector Engine -->
+        <g class="${sel('vector')}" data-mod="vector">
+          <rect class="frame" x="414" y="302" width="332" height="60" rx="10" fill="${isLight ? 'rgba(5,150,105,0.08)' : 'rgba(52,211,153,0.12)'}" stroke="${cGreen}" stroke-width="1.8"/>
+          <text x="580" y="326" text-anchor="middle" fill="${cGreen}" font-size="14" font-weight="800">${currentArchGen === '950dt' ? 'VECTOR (SIMD + SIMT) 计算引擎' : 'VECTOR (SIMD) 向量计算引擎'}</text>
+          <text x="580" y="346" text-anchor="middle" fill="${cText}" font-size="11.5" font-family="ui-monospace,monospace">${g.vecSpec}</text>
+        </g>
+
+        <!-- AIV Scalar -->
+        <g class="${sel('scalar')}" data-mod="scalar">
+          <rect class="frame" x="414" y="376" width="332" height="46" rx="8" fill="${cBox}" stroke="${cBorder}" stroke-width="1.3"/>
+          <text x="580" y="397" text-anchor="middle" fill="${cText}" font-size="12" font-weight="700">AIV Scalar 控制单元 & 硬件事件同步（Pipe Barrier）</text>
+          <text x="580" y="413" text-anchor="middle" fill="${cMuted}" font-size="10.5">QKNorm / RoPE / Softmax / FP8 量化 / MoE 路由指令发射</text>
+        </g>
+
+        <!-- Interconnect Footer Bar -->
+        <g class="${sel('interconnect')}" data-mod="interconnect">
+          <rect class="frame" x="18" y="452" width="744" height="44" rx="10" fill="${cBox}" stroke="${cAmber}" stroke-width="1.5"/>
+          <text x="34" y="472" fill="${cAmber}" font-size="12" font-weight="700">SCALE-UP INTERCONNECT</text>
+          <text x="218" y="472" fill="${cText}" font-size="12" font-family="ui-monospace,monospace">${g.interLabel}</text>
+          <text x="34" y="488" fill="${cMuted}" font-size="11">多卡张量/专家并行与超节点统一内存语义互联平面</text>
+        </g>
+
+        <!-- Animated Dataflow Paths -->
+        ${showCubeFlow ? `
+          <path class="flow-path" d="M 88 64 L 88 176" fill="none" stroke="${cBlue}" stroke-width="2.2" marker-end="url(#arrBlue)" />
+          <path class="flow-path" d="M 142 199 L 156 199" fill="none" stroke="${cBlue}" stroke-width="2.2" marker-end="url(#arrBlue)" />
+          <path class="flow-path" d="M 200 220 L 200 228 L 88 228 L 88 234" fill="none" stroke="${cBlue}" stroke-width="2" marker-end="url(#arrBlue)" />
+          <path class="flow-path" d="M 142 256 L 156 256" fill="none" stroke="${cRed}" stroke-width="2.2" marker-end="url(#arrRed)" />
+          <path class="flow-path" d="M 263 272 L 263 286" fill="none" stroke="${cRed}" stroke-width="2.2" marker-end="url(#arrRed)" />
+          <path class="flow-path" d="M 141 346 L 141 360" fill="none" stroke="${cAmber}" stroke-width="2.2" marker-end="url(#arrAmber)" />
+          <path class="flow-path" d="M 34 392 L 10 392 L 10 102 L 18 102" fill="none" stroke="${cAmber}" stroke-width="2" marker-end="url(#arrAmber)" />
+        ` : ''}
+
+        ${showVecFlow ? `
+          <path class="flow-path" d="M 494 64 L 494 176" fill="none" stroke="${cBlue}" stroke-width="2.2" marker-end="url(#arrBlue)" />
+          <path class="flow-path" d="M 494 220 L 494 234" fill="none" stroke="${cBlue}" stroke-width="2.2" marker-end="url(#arrBlue)" />
+          <path class="flow-path" d="M 555 286 L 555 300" fill="none" stroke="${cGreen}" stroke-width="2.2" marker-end="url(#arrGreen)" />
+          <path class="flow-path" d="M 605 300 L 605 286" fill="none" stroke="${cGreen}" stroke-width="2.2" marker-end="url(#arrGreen)" />
+          <path class="flow-path" d="M 667 236 L 667 222" fill="none" stroke="${cAmber}" stroke-width="2.2" marker-end="url(#arrAmber)" />
+          <path class="flow-path" d="M 667 178 L 667 66" fill="none" stroke="${cAmber}" stroke-width="2.2" marker-end="url(#arrAmber)" />
+        ` : ''}
+
+        ${showFusedFlow ? `
+          <path class="flow-path" d="M 248 392 C 325 392, 345 110, 494 110" fill="none" stroke="${cRed}" stroke-width="2.4" marker-end="url(#arrRed)" />
+        ` : ''}
+      `;
+
+      svg.querySelectorAll('.svg-block').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedMod = el.dataset.mod;
+          renderDaVinciSvg();
+          renderModuleDetail();
+        });
+      });
+    }
+
+    function renderModuleDetail() {
+      const m = MODULE_DOCS[selectedMod] || MODULE_DOCS.cube;
+      document.getElementById('moduleDetailBox').innerHTML = `
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <span class="tag blue">${m.tag}</span>
+            <span style="font-size:11px; color:var(--text-dim);">点击左侧任意模块切换</span>
+          </div>
+          <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">${m.title}</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">${m.desc}</p>
+          <div style="font-size:12px; font-weight:700; color:var(--text); margin-bottom:8px;">算子开发与性能调优要点</div>
+          <ul class="detail-list">
+            ${m.tips.map(t => `<li>${t}</li>`).join('')}
+          </ul>
+        </div>
+        <div style="padding:12px 14px; border-radius:10px; background:var(--card); border:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          <strong style="color:var(--text);">当前流水线说明：</strong>
+          ${currentFlow === 'cube'
+            ? 'GEMM / 线性层数据经 MTE2 从 HBM 载入 L1，由 MTE1 重排送入 L0A/L0B，Cube 阵列高密度乘加至 L0C，再由 FixPipe 随路量化写回。'
+            : currentFlow === 'vector'
+              ? 'RMSNorm / RoPE / KV FP8 量化等算子由 MTE2 直接加载入 UB，Vector 引擎原地完成计算并经 MTE3 异步写回，全程不经过 Cube。'
+              : 'FlashAttention 等 AIC↔AIV 融合算子：AIC 计算 QK^T 后经 FixPipe 写入共享 L2/GM，AIV 立即拉入 UB 执行 Softmax 与缩放，实现 Cube 与 Vector 流水并发。'}
+        </div>
+      `;
+    }
+
+    document.getElementById('archGenTabs').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#archGenTabs button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentArchGen = e.target.dataset.gen;
+      renderDaVinciSvg();
+    });
+
+    document.getElementById('flowModeTabs').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#flowModeTabs button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFlow = e.target.dataset.flow;
+      renderDaVinciSvg();
+      renderModuleDetail();
+    });
+
+    /* ============================================================
+       3. Full Spec Matrix + Sort/Filter + Side-by-Side Diff
+    ============================================================ */
+    let activeCat = 'all';
+    let searchTerm = '';
+    let sortKey = 'year';
+    let sortDir = 1;
+
+    function renderSpecTable() {
+      let rows = CHIPS.filter(c => {
+        if (activeCat !== 'all' && c.category !== activeCat) return false;
+        if (!searchTerm) return true;
+        const hay = `${c.name} ${c.badge} ${c.arch} ${c.cores} ${c.hbmCapLabel} ${c.hbmBwLabel} ${c.interconnect} ${c.systems}`.toLowerCase();
+        return hay.includes(searchTerm);
+      });
+
+      rows.sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
+        return String(va).localeCompare(String(vb)) * sortDir;
+      });
+
+      const tbody = document.getElementById('specTableBody');
+      tbody.innerHTML = rows.map(c => `
+        <tr class="${c.id === '950dt' || c.id === '950pr' ? 'highlight-row' : ''}">
+          <td>
+            <div style="font-weight:700; color:var(--text);">${c.name}</div>
+            <div style="margin-top:3px;"><span class="tag ${c.category==='next'?'red':c.category==='edge'?'green':'blue'}">${c.badge}</span></div>
+          </td>
+          <td class="mono">${c.yearLabel}</td>
+          <td><div style="font-size:12.5px;">${c.cores}</div><div style="font-size:11px;color:var(--text-dim);">${c.arch}</div></td>
+          <td class="mono" style="font-weight:700;">${c.fp16}</td>
+          <td class="mono" style="font-weight:700; color:${c.fp8 ? 'var(--accent)' : 'var(--text-dim)'};">${c.fp8 ? c.fp8 : '—'}</td>
+          <td class="mono">${c.fp4 ? `<span style="color:var(--accent-3);font-weight:700;">${c.fp4}T FP4</span>` : `${c.int8}T INT8`}</td>
+          <td class="mono">${c.hbmCapLabel}</td>
+          <td class="mono" style="font-weight:700; color:${c.hbmBw >= 3 ? 'var(--accent-4)' : 'var(--text)'};">${c.hbmBwLabel}</td>
+          <td style="font-size:12px;">${c.interconnect}</td>
+          <td class="mono">${c.tdpLabel}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('categoryFilter').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#categoryFilter button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      activeCat = e.target.dataset.cat;
+      renderSpecTable();
+    });
+
+    document.getElementById('specSearch').addEventListener('input', e => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      renderSpecTable();
+    });
+
+    document.querySelectorAll('#specTable thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = key === 'name' ? 1 : -1; }
+        renderSpecTable();
+      });
+    });
+
+    function initComparator() {
+      const selA = document.getElementById('cmpA');
+      const selB = document.getElementById('cmpB');
+      const ascOpts = CHIPS.map(c => `<option value="${c.id}">${c.name} (${c.yearLabel})</option>`).join('');
+      const nvOpts = NVIDIA_CHIPS.map(c => `<option value="${c.id}">${c.name} (${c.yearLabel})</option>`).join('');
+      const grouped = `<optgroup label="华为昇腾 Ascend">${ascOpts}</optgroup><optgroup label="英伟达 NVIDIA GPU (Dense)">${nvOpts}</optgroup>`;
+      selA.innerHTML = grouped; selB.innerHTML = grouped;
+      selA.value = 'nv_h200';
+      selB.value = '950dt';
+      selA.addEventListener('change', renderComparator);
+      selB.addEventListener('change', renderComparator);
+      renderComparator();
+    }
+
+    function findAnyChip(id) {
+      return CHIPS.find(c => c.id === id) || NVIDIA_CHIPS.find(c => c.id === id);
+    }
+
+    function renderComparator() {
+      const a = findAnyChip(document.getElementById('cmpA').value);
+      const b = findAnyChip(document.getElementById('cmpB').value);
+      const fmtRatio = (x, y) => (!x || !y) ? '新增支持' : `${(y / x).toFixed(2)}×`;
+      const peakA = a.fp8 || a.fp16;
+      const peakB = b.fp8 || b.fp16;
+      const peakTextA = peakA ? `${peakA}T (${a.fp8 ? 'FP8' : 'FP16'})` : (a.fp8Label || a.fp4Label || '待披露');
+      const peakTextB = peakB ? `${peakB}T (${b.fp8 ? 'FP8' : 'FP16'})` : (b.fp8Label || b.fp4Label || '待披露');
+      const ridgeA = (peakA && a.hbmBw) ? (peakA / a.hbmBw).toFixed(0) : '—';
+      const ridgeB = (peakB && b.hbmBw) ? (peakB / b.hbmBw).toFixed(0) : '—';
+
+      document.getElementById('compareMetrics').innerHTML = `
+        <div class="cm-card">
+          <div style="font-size:11px; color:var(--text-dim);">主力低精度 Dense 算力</div>
+          <div class="cm-ratio mono" style="color:var(--accent);">${(peakA && peakB) ? fmtRatio(peakA, peakB) : '口径不同'}</div>
+          <div class="cm-vals mono">${peakTextA} → ${peakTextB}</div>
+        </div>
+        <div class="cm-card">
+          <div style="font-size:11px; color:var(--text-dim);">显存峰值带宽 (Decode 关键)</div>
+          <div class="cm-ratio mono" style="color:var(--accent-4);">${fmtRatio(a.hbmBw, b.hbmBw)}</div>
+          <div class="cm-vals mono">${a.hbmBwLabel} → ${b.hbmBwLabel}</div>
+        </div>
+        <div class="cm-card">
+          <div style="font-size:11px; color:var(--text-dim);">单卡显存容量</div>
+          <div class="cm-ratio mono" style="color:var(--accent-2);">${fmtRatio(a.hbmCap, b.hbmCap)}</div>
+          <div class="cm-vals mono">${a.hbmCap} GB → ${b.hbmCap} GB</div>
+        </div>
+        <div class="cm-card">
+          <div style="font-size:11px; color:var(--text-dim);">算存比拐点 (FLOPs/Byte)</div>
+          <div class="cm-ratio mono" style="color:var(--accent-3);">${ridgeA} → ${ridgeB}</div>
+          <div class="cm-vals">越低越容易吃满算力，对低 AI Decode 更友好</div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       NVIDIA Reference Dataset (All Dense TFLOPS unless noted)
+    ============================================================ */
+    const NVIDIA_CHIPS = [
+      { id:'nv_a100', vendor:'NVIDIA', name:'NVIDIA A100 SXM', badge:'Ampere SM80', year:2020, yearLabel:'2020', arch:'Ampere · 108 SM', fp16:312, fp8:0, fp4:0, hbmCap:80, hbmCapLabel:'80 GB HBM2e', hbmBw:2.0, hbmBwLabel:'2.0 TB/s', interconnect:'NVLink 3 (600 GB/s)', tdp:400, tdpLabel:'400 W', groups:['all','a2'] },
+      { id:'nv_h100', vendor:'NVIDIA', name:'NVIDIA H100 SXM', badge:'Hopper SM90', year:2022, yearLabel:'2022', arch:'Hopper · 132 SM · TMA', fp16:989, fp8:1979, fp4:0, hbmCap:80, hbmCapLabel:'80 GB HBM3', hbmBw:3.35, hbmBwLabel:'3.35 TB/s', interconnect:'NVLink 4 (900 GB/s)', tdp:700, tdpLabel:'700 W', groups:['all','a2'] },
+      { id:'nv_h200', vendor:'NVIDIA', name:'NVIDIA H200 SXM', badge:'Hopper HBM3e', year:2024, yearLabel:'2024', arch:'Hopper · 132 SM · TMA', fp16:989, fp8:1979, fp4:0, hbmCap:141, hbmCapLabel:'141 GB HBM3e', hbmBw:4.8, hbmBwLabel:'4.8 TB/s', interconnect:'NVLink 4 (900 GB/s)', tdp:700, tdpLabel:'700 W', groups:['all','a3','950'] },
+      { id:'nv_b200', vendor:'NVIDIA', name:'NVIDIA B200 SXM', badge:'Blackwell SM100', year:2025, yearLabel:'2025', arch:'Blackwell Dual-Die · TMEM', fp16:2250, fp8:4500, fp4:9000, hbmCap:180, hbmCapLabel:'180–192 GB HBM3e', hbmBw:8.0, hbmBwLabel:'8.0 TB/s', interconnect:'NVLink 5 (1.8 TB/s)', tdp:1000, tdpLabel:'1,000 W', groups:['all','a3','950'] },
+      { id:'nv_b300', vendor:'NVIDIA', name:'NVIDIA B300 Ultra', badge:'Blackwell Ultra SM103', year:2025, yearLabel:'2025 H2', arch:'Blackwell Ultra · 强化 NVFP4', fp16:2250, fp8:4500, fp4:14000, hbmCap:288, hbmCapLabel:'288 GB HBM3e (12-Hi)', hbmBw:8.0, hbmBwLabel:'8.0 TB/s', interconnect:'NVLink 5 (1.8 TB/s)', tdp:1100, tdpLabel:'~1,100–1,400 W', groups:['all','950'] },
+      { id:'nv_rubin', vendor:'NVIDIA', name:'NVIDIA Rubin (R200)', badge:'Vera Rubin (2026 H2)', year:2026, yearLabel:'2026 H2', arch:'Rubin MCM · 3代 TE', fp16:0, fp8:0, fp4:0, fp8Label:'~17.5P (稀疏/训练口径)', fp4Label:'~35–50P (官方稀疏/自适应)', fp16Label:'未单独披露', hbmCap:288, hbmCapLabel:'288 GB HBM4 (8-stack)', hbmBw:19.2, hbmBwLabel:'~19.2–22 TB/s', interconnect:'NVLink 6 (~3.6 TB/s)', tdp:1800, tdpLabel:'液冷规划', groups:['all','950'] }
+    ];
+
+    /* ============================================================
+       4. Interactive Roofline Plot & Bar Chart (<canvas>)
+    ============================================================ */
+    const ROOFLINE_SERIES = [
+      { label: '910B3 (FP16)', peak: 313, bw: 1.6, colorDark: '#94a3b8', colorLight: '#64748b', dashed: false },
+      { label: '910C (BF16)', peak: 800, bw: 3.2, colorDark: '#a78bfa', colorLight: '#7c3aed', dashed: false },
+      { label: '950PR (FP8)', peak: 1000, bw: 1.6, colorDark: '#38bdf8', colorLight: '#0284c7', dashed: false },
+      { label: '950DT (FP8)', peak: 1000, bw: 4.0, colorDark: '#f43f5e', colorLight: '#c8102e', dashed: false },
+      { label: '960 (FP8 规划)', peak: 2000, bw: 9.6, colorDark: '#fbbf24', colorLight: '#d97706', dashed: false }
+    ];
+    const NVIDIA_ROOFLINE = [
+      { label: 'NV H200 (FP8 Dense)', peak: 1979, bw: 4.8, colorDark: '#34d399', colorLight: '#059669', dashed: true },
+      { label: 'NV B200 (FP8 Dense)', peak: 4500, bw: 8.0, colorDark: '#4ade80', colorLight: '#15803d', dashed: true }
+    ];
+    let showNvRoofline = true;
+
+    let currentAI = 16;
+
+    function sliderToAI(v) {
+      // Log scale from 1 to 1000
+      return Math.round(Math.pow(10, (v / 100) * 3) * 10) / 10;
+    }
+    function aiToSlider(ai) {
+      return Math.round((Math.log10(Math.max(1, ai)) / 3) * 100);
+    }
+
+    function drawRoofline() {
+      const canvas = document.getElementById('rooflineCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(300, rect.width - 16);
+      const H = Math.max(240, rect.height - 16);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const cGrid = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.12)';
+      const cAxis = isLight ? '#475569' : '#94a3b8';
+      const cText = isLight ? '#0f172a' : '#f1f5f9';
+
+      const pad = { l: 54, r: 18, t: 38, b: 38 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      const activeSeries = showNvRoofline ? [...ROOFLINE_SERIES, ...NVIDIA_ROOFLINE] : ROOFLINE_SERIES;
+
+      const xMin = 0, xMax = 3; // log10(1 .. 1000)
+      const yMin = 0, yMax = 3.8; // log10(1 .. ~6300 TFLOPS)
+      const toX = ai => pad.l + ((Math.log10(ai) - xMin) / (xMax - xMin)) * pw;
+      const toY = tf => pad.t + ph - ((Math.log10(Math.max(1, tf)) - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = cGrid; ctx.lineWidth = 1;
+      [1, 10, 100, 1000].forEach(xVal => {
+        const x = toX(xVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = cAxis; ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'center';
+        ctx.fillText(xVal, x, pad.t + ph + 16);
+      });
+      [1, 10, 100, 1000, 5000].forEach(yVal => {
+        const y = toY(yVal);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = cAxis; ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'right';
+        ctx.fillText(yVal >= 1000 ? (yVal/1000) + 'P' : yVal + 'T', pad.l - 7, y + 4);
+      });
+
+      // Axis labels
+      ctx.fillStyle = cAxis; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('算术强度 Arithmetic Intensity (FLOPs / Byte)', pad.l + pw / 2, H - 4);
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('理论可达算力 (TFLOPS)', 0, 0);
+      ctx.restore();
+
+      // Draw each roofline curve
+      activeSeries.forEach((s, idx) => {
+        const col = isLight ? s.colorLight : s.colorDark;
+        const ridge = s.peak / s.bw;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = s.label.includes('950DT') ? 2.8 : 2;
+        if (s.dashed) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        const x0 = toX(1), y0 = toY(Math.min(s.peak, s.bw * 1));
+        const xr = toX(Math.min(1000, ridge)), yr = toY(s.peak);
+        const x1 = toX(1000), y1 = toY(s.peak);
+        ctx.moveTo(x0, y0); ctx.lineTo(xr, yr); ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.restore();
+
+        if (ridge <= 1000) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(xr, yr, 3.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Legend top (4 per row)
+        const cols = 4;
+        const lx = pad.l + (idx % cols) * (pw / cols);
+        const ly = idx < cols ? 12 : 26;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+        if (s.dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 12, ly - 4); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = cText; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(s.label, lx + 16, ly);
+      });
+
+      // Current AI vertical line + markers
+      const vx = toX(currentAI);
+      ctx.save();
+      ctx.strokeStyle = isLight ? '#c8102e' : '#fbbf24';
+      ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(vx, pad.t); ctx.lineTo(vx, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      let memBoundCount = 0;
+      const cardsHtml = activeSeries.map(s => {
+        const col = isLight ? s.colorLight : s.colorDark;
+        const attain = Math.min(s.peak, s.bw * currentAI);
+        const isMem = (s.bw * currentAI) < s.peak;
+        if (isMem) memBoundCount++;
+        const cy = toY(attain);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(vx, cy, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isLight ? '#fff' : '#070b14'; ctx.lineWidth = 1.5; ctx.stroke();
+        return `
+          <div style="background:var(--bg-elev); border:1px solid var(--border); border-left:3px solid ${col}; border-radius:8px; padding:7px 9px;">
+            <div style="font-size:10.5px; color:var(--text-muted);">${s.label}</div>
+            <div class="mono" style="font-size:13.5px; font-weight:800;">${attain.toFixed(1)} T</div>
+            <div style="font-size:10.5px; color:${isMem ? 'var(--accent-5)' : 'var(--accent-4)'};">${isMem ? 'Memory-Bound' : 'Compute-Bound'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('rooflineTable').innerHTML = cardsHtml;
+      document.getElementById('aiReadout').textContent = `AI = ${currentAI} FLOPs/Byte`;
+      const bTag = document.getElementById('aiBottleneckTag');
+      if (memBoundCount === activeSeries.length) {
+        bTag.textContent = '全系访存受限（拼 HBM 带宽）'; bTag.className = 'tag amber';
+      } else if (memBoundCount === 0) {
+        bTag.textContent = '全系算力受限（拼矩阵算力）'; bTag.className = 'tag green';
+      } else {
+        bTag.textContent = `${memBoundCount}/${activeSeries.length} 款处于访存受限`; bTag.className = 'tag blue';
+      }
+    }
+
+    document.getElementById('toggleNvRoofline').addEventListener('click', e => {
+      showNvRoofline = !showNvRoofline;
+      e.currentTarget.classList.toggle('active', showNvRoofline);
+      e.currentTarget.textContent = showNvRoofline ? '● 叠加英伟达 H200 / B200' : '○ 叠加英伟达 H200 / B200';
+      drawRoofline();
+    });
+
+    document.getElementById('aiSlider').addEventListener('input', e => {
+      currentAI = sliderToAI(Number(e.target.value));
+      document.querySelectorAll('#aiPresets .preset-btn').forEach(b => b.classList.remove('active'));
+      drawRoofline();
+    });
+
+    document.getElementById('aiPresets').addEventListener('click', e => {
+      if (!e.target.classList.contains('preset-btn')) return;
+      currentAI = Number(e.target.dataset.ai);
+      document.getElementById('aiSlider').value = aiToSlider(currentAI);
+      document.querySelectorAll('#aiPresets .preset-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      drawRoofline();
+    });
+
+    /* Bar Chart */
+    const BAR_CHIPS = ['910a', '910b3', '910b1', '910c', '950pr', '950dt', '960'];
+    const BAR_META = {
+      fp16: { unit: 'TFLOPS', fn: c => c.fp16, insight: 'BF16/FP16 稠密算力：910C 借双裸片合封跃升至 800T；950 系列将晶体管重点投向原生 FP8/FP4，BF16 维持 500T，960 预计再翻倍至 1000T。' },
+      fp8: { unit: 'TFLOPS', fn: c => c.fp8, insight: 'FP8 / HiF8 算力：910A/B/C 均无原生 FP8 硬件单元；950 系列首次原生支持 FP8/MXFP8/HiF8（1 PFLOPS），960 翻倍至 2 PFLOPS，是大模型低精度推理的代际分水岭。' },
+      hbmBw: { unit: 'TB/s', fn: c => c.hbmBw, insight: 'HBM 显存带宽：950DT 搭载自研 HiZQ 2.0 达到 4.0 TB/s（950PR 为 1.6 TB/s），相比 910B 提升 2.5×，直接决定 LLM Decode 阶段的 Token 生成上限。' },
+      hbmCap: { unit: 'GB', fn: c => c.hbmCap, insight: '单卡显存容量：从 910A (32GB) → 910B (64GB) → 910C/950PR (128GB) → 950DT (144GB) → 960 (~288GB)，不断扩大单卡可容纳的 KV Cache 与专家权重。' },
+      ridge: { unit: 'FLOPs/B', fn: c => Math.round((c.fp8 || c.fp16) / c.hbmBw), insight: '算存比拐点（主力精度算力 / 显存带宽）：950PR 达 625 FLOPs/B（偏算力型，适合 Prefill）；950DT 仅 250 FLOPs/B（FP8）与 125 FLOPs/B（BF16），显著缓解 Decode 访存墙。' }
+    };
+    let currentBarMetric = 'fp16';
+
+    function drawBarChart() {
+      const canvas = document.getElementById('barCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(280, rect.width - 16);
+      const H = Math.max(240, rect.height - 16);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const cText = isLight ? '#0f172a' : '#f1f5f9';
+      const cMuted = isLight ? '#475569' : '#94a3b8';
+      const cTrack = isLight ? 'rgba(15,23,42,0.06)' : 'rgba(148,163,184,0.10)';
+      const meta = BAR_META[currentBarMetric];
+
+      const items = BAR_CHIPS.map(id => {
+        const c = CHIPS.find(x => x.id === id);
+        return { name: c.name.replace(' (路线图)', ''), val: meta.fn(c), is950: id === '950dt' || id === '950pr', isFuture: id === '960' };
+      });
+      const maxVal = Math.max(...items.map(i => i.val), 1);
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 86, padR = 72, padT = 16, padB = 14;
+      const rowH = (H - padT - padB) / items.length;
+      const barH = Math.min(24, rowH * 0.56);
+      const trackW = W - padL - padR;
+
+      items.forEach((it, idx) => {
+        const y = padT + idx * rowH + (rowH - barH) / 2;
+        // Label
+        ctx.fillStyle = it.is950 ? (isLight ? '#c8102e' : '#fb7185') : cText;
+        ctx.font = it.is950 ? 'bold 12px sans-serif' : '12px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(it.name, padL - 10, y + barH / 2 + 4);
+
+        // Track
+        ctx.fillStyle = cTrack;
+        roundRect(ctx, padL, y, trackW, barH, 6);
+        ctx.fill();
+
+        // Fill
+        const w = it.val > 0 ? Math.max(6, (it.val / maxVal) * trackW) : 0;
+        if (w > 0) {
+          const grad = ctx.createLinearGradient(padL, 0, padL + w, 0);
+          if (it.is950) { grad.addColorStop(0, '#e11d48'); grad.addColorStop(1, '#fb7185'); }
+          else if (it.isFuture) { grad.addColorStop(0, '#059669'); grad.addColorStop(1, '#34d399'); }
+          else { grad.addColorStop(0, '#0284c7'); grad.addColorStop(1, '#38bdf8'); }
+          ctx.fillStyle = grad;
+          roundRect(ctx, padL, y, w, barH, 6);
+          ctx.fill();
+        }
+
+        // Value
+        ctx.fillStyle = it.val > 0 ? cText : cMuted;
+        ctx.font = 'bold 11.5px ui-monospace,monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(it.val > 0 ? `${it.val} ${meta.unit}` : '不支持', padL + w + 8, y + barH / 2 + 4);
+      });
+
+      document.getElementById('barInsight').innerHTML = `<strong style="color:var(--text);">洞察：</strong>${meta.insight}`;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    document.getElementById('barMetricTabs').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#barMetricTabs button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentBarMetric = e.target.dataset.metric;
+      drawBarChart();
+    });
+
+    /* ============================================================
+       5. Ascend vs NVIDIA Deep Comparison Renderer
+    ============================================================ */
+    const ARCH_DIFF_ITEMS = [
+      {
+        dim: '01 · 执行与编程模型', badge: 'SIMD/SIMT',
+        ascend: '910B/C 采用<strong>显式异步 SIMD + 多硬件流水队列</strong>（Scalar 发射至 MTE/Cube/Vector，靠事件同步）；<strong>950 代引入 SIMD+SIMT 双模</strong>，补齐不规则分支与 MoE 路由短板。',
+        nvidia: '原生 <strong>SIMT (Warp 32 线程硬件调度)</strong>，硬件自动隐藏部分访存延迟；Hopper/Blackwell 演进出 <strong>Warp Specialization</strong>（生产者 DMA Warp + 消费者 Tensor Warp）。'
+      },
+      {
+        dim: '02 · 矩阵与向量单元组织', badge: '物理分离 vs 融合 SM',
+        ascend: '910B 起采用 <strong>AIC (Cube 16×16×16) 与 AIV (Vector) 1:2 物理分离</strong>，Cube 与 Vector 独立拥有缓冲与标量核，跨核协同经由共享 L2/GM。',
+        nvidia: '<strong>统一 SM（Streaming Multiprocessor）</strong>内集成 4 个 Warp Scheduler、Tensor Core（WGMMA/tcgen05）、CUDA Core 与 SFU，矩阵与向量在 SM 内共享寄存器/SMEM。'
+      },
+      {
+        dim: '03 · 片上存储层次与管理', badge: '显式 SRAM vs 混合缓存',
+        ascend: '<strong>全软件显式管理多层 Scratchpad</strong>（L1 512KB / L0A 64KB / L0B 64KB / L0C 128KB / UB 192KB），确定性极高、零隐式缓存污染，但 Tiling/双缓冲开发门槛高。',
+        nvidia: '<strong>SMEM 与 L1 合并可配置</strong>（H100 228KB/SM）+ 256KB 大寄存器堆；Blackwell 新增 <strong>256KB 专用 Tensor Memory (TMEM)</strong> 解耦 Tensor 累加与寄存器压力。'
+      },
+      {
+        dim: '04 · 异步数据搬运引擎', badge: 'MTE/FixPipe vs TMA',
+        ascend: '专用 <strong>MTE1 / MTE2 / MTE3</strong> DMA 引擎分别负责片外/片内搬运与格式重排，配合 <strong>FixPipe</strong> 在 L0C 写回时随路完成量化/Cast/Bias。',
+        nvidia: 'Hopper 起引入硬件 <strong>TMA (Tensor Memory Accelerator)</strong>，单线程异步完成多维张量块搬运与 <code>mbarrier</code> 同步，大幅释放地址计算指令。'
+      },
+      {
+        dim: '05 · 低精度数值生态', badge: 'HiF8/MXFP4 vs NVFP4',
+        ascend: '910B/C 缺席原生 FP8；<strong>950 系列全面补齐原生 FP8 / MXFP8 / 自研 HiF8（近 FP16 精度）及 MXFP4</strong>，960 进一步引入 HiF4。',
+        nvidia: 'Hopper 率先确立 <strong>FP8 (E4M3/E5M2)</strong> 行业标准；Blackwell / Ultra 推出 <strong>NVFP4 细粒度微缩量化</strong>（B300 Dense FP4 达 14–15P），Rubin 搭载第 3 代自适应 TE。'
+      },
+      {
+        dim: '06 · HBM 策略与 PD 分离', badge: '自研特化 vs 通用顶级',
+        ascend: '950 彻底脱离外部 HBM 依赖并按负载分化：<strong>950PR (HiBL 1.0 · 1.6 TB/s) 专攻 Prefill</strong>，<strong>950DT (HiZQ 2.0 · 4.0 TB/s) 专攻 Decode/训练</strong>。',
+        nvidia: '采用顶级外购 HBM3e（H200 4.8 TB/s、B200/B300 8.0 TB/s）与 Rubin HBM4（~19–22 TB/s），单卡通用全能、带宽优势显著，但成本与供应链门槛高。'
+      },
+      {
+        dim: '07 · Scale-Up 与超节点哲学', badge: '灵衢万卡 vs NVLink 机柜',
+        ascend: '<strong>以系统补单芯</strong>：CloudMatrix 384（384 卡）→ Atlas 950 SuperPoD（8,192 卡 <strong>UnifiedBus 2.0</strong>，2 TB/s/卡，RTT ~2 μs），构建 PB 级全局统一内存域。',
+        nvidia: '<strong>强单芯 + 紧耦合铜缆机柜</strong>：NVLink 5（1.8 TB/s/卡）构建 72 卡高能效 NVL72 域，Rubin 升级 NVLink 6（~3.6 TB/s/卡），单机柜性能功耗比极高。'
+      },
+      {
+        dim: '08 · 软件栈与开发生态', badge: 'CANN vs CUDA',
+        ascend: '<strong>CANN + Ascend C + Triton-Ascend + TileLang + NPUGraph</strong>，近年对 vLLM/SGLang 与 DeepSeek/Step 等国产模型迭代极快，但算子通用生态仍在追赶。',
+        nvidia: '<strong>CUDA + CUTLASS/CuTe + FlashAttention-3/4 + cuBLASLt + TensorRT-LLM</strong>，近 20 年积累的编译器、库与社区护城河依然是最深壁垒。'
+      }
+    ];
+
+    const NV_COMPARE_ASCEND_MAP = {
+      all: ['910b3', '910b1', '910c', '950pr', '950dt', '960'],
+      a2: ['910b3', '910b1'],
+      a3: ['910c'],
+      '950': ['950pr', '950dt', '960']
+    };
+    let activeNvGroup = 'all';
+
+    function renderVsArchSvg() {
+      const svg = document.getElementById('vsArchSvg');
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const cText = isLight ? '#0f172a' : '#f1f5f9';
+      const cMuted = isLight ? '#475569' : '#94a3b8';
+      const cBox = isLight ? '#ffffff' : '#111a2e';
+      const cGroup = isLight ? '#f1f5f9' : '#0b1220';
+      const cRed = isLight ? '#c8102e' : '#f43f5e';
+      const cGreen = isLight ? '#059669' : '#34d399';
+      const cBlue = isLight ? '#0284c7' : '#38bdf8';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+      const cAmber = isLight ? '#d97706' : '#fbbf24';
+      const cBorder = isLight ? 'rgba(15,23,42,0.16)' : 'rgba(148,163,184,0.24)';
+
+      svg.innerHTML = `
+        <!-- Left: Huawei Ascend Da Vinci -->
+        <rect x="12" y="10" width="420" height="244" rx="12" fill="${cGroup}" stroke="${cRed}" stroke-width="1.5"/>
+        <text x="26" y="32" fill="${cRed}" font-size="13" font-weight="800">华为昇腾 · 达芬奇分离架构（910B / 950DT）</text>
+        <text x="418" y="32" text-anchor="end" fill="${cMuted}" font-size="10.5">显式软件管理 + 独立硬件流水</text>
+
+        <rect x="26" y="44" width="186" height="148" rx="9" fill="${cBox}" stroke="${cBorder}"/>
+        <text x="119" y="63" text-anchor="middle" fill="${cRed}" font-size="11.5" font-weight="800">AIC (AI Cube Core)</text>
+        <rect x="38" y="72" width="162" height="26" rx="6" fill="${cGroup}" stroke="${cBlue}"/>
+        <text x="119" y="89" text-anchor="middle" fill="${cText}" font-size="10.5" font-family="ui-monospace,monospace">MTE2 → L1 → MTE1 → L0A/B</text>
+        <rect x="38" y="105" width="162" height="36" rx="6" fill="${isLight?'rgba(200,16,46,0.08)':'rgba(244,63,94,0.14)'}" stroke="${cRed}"/>
+        <text x="119" y="122" text-anchor="middle" fill="${cRed}" font-size="11.5" font-weight="800">Cube 16×16×16 阵列</text>
+        <text x="119" y="135" text-anchor="middle" fill="${cMuted}" font-size="9.5">950 原生 HiF8 / FP8 / MXFP4</text>
+        <rect x="38" y="148" width="162" height="32" rx="6" fill="${cGroup}" stroke="${cAmber}"/>
+        <text x="119" y="168" text-anchor="middle" fill="${cText}" font-size="10.5">L0C → FixPipe 随路量化</text>
+
+        <rect x="224" y="44" width="194" height="148" rx="9" fill="${cBox}" stroke="${cBorder}"/>
+        <text x="321" y="63" text-anchor="middle" fill="${cBlue}" font-size="11.5" font-weight="800">AIV ×2 / 64 VCore</text>
+        <rect x="236" y="72" width="170" height="26" rx="6" fill="${cGroup}" stroke="${cBlue}"/>
+        <text x="321" y="89" text-anchor="middle" fill="${cText}" font-size="10.5" font-family="ui-monospace,monospace">MTE2 (Load) / MTE3 (Store)</text>
+        <rect x="236" y="105" width="170" height="32" rx="6" fill="${cGroup}" stroke="${cPurple}"/>
+        <text x="321" y="125" text-anchor="middle" fill="${cPurple}" font-size="10.5" font-weight="700">Unified Buffer (显式 SRAM)</text>
+        <rect x="236" y="144" width="170" height="36" rx="6" fill="${isLight?'rgba(2,132,199,0.08)':'rgba(56,189,248,0.14)'}" stroke="${cBlue}"/>
+        <text x="321" y="161" text-anchor="middle" fill="${cBlue}" font-size="11" font-weight="800">Vector SIMD (+ 950 SIMT)</text>
+        <text x="321" y="174" text-anchor="middle" fill="${cMuted}" font-size="9.5">Norm / RoPE / Softmax / Quant</text>
+
+        <rect x="26" y="204" width="392" height="38" rx="8" fill="${cBox}" stroke="${cPurple}"/>
+        <text x="222" y="220" text-anchor="middle" fill="${cText}" font-size="11" font-weight="700">Shared L2 + 自研 HiBL/HiZQ HBM + UnifiedBus 2.0 (2 TB/s)</text>
+        <text x="222" y="235" text-anchor="middle" fill="${cMuted}" font-size="10">AIC 与 AIV 物理分离 · 经由 L2/GM 同步交互 · 万卡级超节点互联</text>
+
+        <!-- Center Mapping Arrows -->
+        <text x="460" y="92" text-anchor="middle" fill="${cAmber}" font-size="11" font-weight="800">↔</text>
+        <text x="460" y="107" text-anchor="middle" fill="${cMuted}" font-size="9.5">DMA 对标</text>
+        <text x="460" y="140" text-anchor="middle" fill="${cAmber}" font-size="11" font-weight="800">↔</text>
+        <text x="460" y="155" text-anchor="middle" fill="${cMuted}" font-size="9.5">矩阵核</text>
+        <text x="460" y="185" text-anchor="middle" fill="${cAmber}" font-size="11" font-weight="800">↔</text>
+        <text x="460" y="200" text-anchor="middle" fill="${cMuted}" font-size="9.5">向量/SIMT</text>
+        <text x="460" y="228" text-anchor="middle" fill="${cAmber}" font-size="11" font-weight="800">↔</text>
+
+        <!-- Right: NVIDIA Hopper / Blackwell SM -->
+        <rect x="488" y="10" width="420" height="244" rx="12" fill="${cGroup}" stroke="${cGreen}" stroke-width="1.5"/>
+        <text x="502" y="32" fill="${cGreen}" font-size="13" font-weight="800">英伟达 GPU · 统一 SM 架构（Hopper / Blackwell）</text>
+        <text x="894" y="32" text-anchor="end" fill="${cMuted}" font-size="10.5">硬件 Warp 调度 + 核内紧耦合</text>
+
+        <rect x="502" y="44" width="392" height="148" rx="9" fill="${cBox}" stroke="${cBorder}"/>
+        <text x="698" y="63" text-anchor="middle" fill="${cGreen}" font-size="11.5" font-weight="800">Streaming Multiprocessor (SM × 132~160+)</text>
+
+        <rect x="516" y="72" width="176" height="28" rx="6" fill="${cGroup}" stroke="${cBlue}"/>
+        <text x="604" y="90" text-anchor="middle" fill="${cText}" font-size="10.5" font-family="ui-monospace,monospace">TMA 硬件张量加速引擎</text>
+        <rect x="704" y="72" width="176" height="28" rx="6" fill="${cGroup}" stroke="${cAmber}"/>
+        <text x="792" y="90" text-anchor="middle" fill="${cText}" font-size="10.5">4× Warp Scheduler (SIMT)</text>
+
+        <rect x="516" y="108" width="176" height="38" rx="6" fill="${isLight?'rgba(5,150,105,0.09)':'rgba(52,211,153,0.14)'}" stroke="${cGreen}"/>
+        <text x="604" y="125" text-anchor="middle" fill="${cGreen}" font-size="11.5" font-weight="800">Tensor Core (5th/6th)</text>
+        <text x="604" y="139" text-anchor="middle" fill="${cMuted}" font-size="9.5">BF16 / FP8 / NVFP4 + TMEM</text>
+
+        <rect x="704" y="108" width="176" height="38" rx="6" fill="${cGroup}" stroke="${cGreen}"/>
+        <text x="792" y="125" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="800">CUDA Core + SFU</text>
+        <text x="792" y="139" text-anchor="middle" fill="${cMuted}" font-size="9.5">通用标量/向量/超越函数</text>
+
+        <rect x="516" y="154" width="364" height="28" rx="6" fill="${cGroup}" stroke="${cPurple}"/>
+        <text x="698" y="172" text-anchor="middle" fill="${cPurple}" font-size="10.5" font-weight="700">256KB Register File + 228KB SMEM/L1 (+ Blackwell 256KB TMEM)</text>
+
+        <rect x="502" y="204" width="392" height="38" rx="8" fill="${cBox}" stroke="${cPurple}"/>
+        <text x="698" y="220" text-anchor="middle" fill="${cText}" font-size="11" font-weight="700">Shared L2 + HBM3e/HBM4 (4.8–19.2 TB/s) + NVLink 5/6</text>
+        <text x="698" y="235" text-anchor="middle" fill="${cMuted}" font-size="10">Tensor 与 CUDA Core 同 SM 紧耦合 · 72 卡高能效 NVL72 铜缆域</text>
+      `;
+    }
+
+    function renderNvidiaCompare() {
+      document.getElementById('archDiffGrid').innerHTML = ARCH_DIFF_ITEMS.map(item => `
+        <div class="arch-diff-card">
+          <div class="arch-diff-head">
+            <strong style="font-size:13px;">${item.dim}</strong>
+            <span class="tag blue">${item.badge}</span>
+          </div>
+          <div class="arch-diff-cols">
+            <div class="side-ascend">
+              <div class="side-label" style="color:var(--accent);">华为昇腾 Ascend</div>
+              <div style="color:var(--text-muted);">${item.ascend}</div>
+            </div>
+            <div class="side-nvidia">
+              <div class="side-label" style="color:var(--accent-4);">英伟达 NVIDIA GPU</div>
+              <div style="color:var(--text-muted);">${item.nvidia}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const ascList = (NV_COMPARE_ASCEND_MAP[activeNvGroup] || NV_COMPARE_ASCEND_MAP.all).map(id => {
+        const c = CHIPS.find(x => x.id === id);
+        return { ...c, vendor: 'Ascend' };
+      });
+      const nvList = NVIDIA_CHIPS.filter(c => c.groups.includes(activeNvGroup));
+      const combined = [...ascList, ...nvList].sort((a, b) => a.year - b.year || (a.vendor === 'Ascend' ? -1 : 1));
+
+      document.getElementById('nvTableBody').innerHTML = combined.map(c => {
+        const isNv = c.vendor === 'NVIDIA';
+        const mainPeak = c.fp8 || c.fp16;
+        const ridge = (mainPeak && c.hbmBw) ? `${Math.round(mainPeak / c.hbmBw)} (${c.fp8 ? 'FP8' : 'FP16'})` : '—';
+        return `
+          <tr style="${isNv ? 'background:color-mix(in srgb, var(--accent-4) 5%, transparent);' : ''}">
+            <td>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="tag ${isNv ? 'green' : 'red'}">${isNv ? 'NV' : '昇腾'}</span>
+                <strong style="color:var(--text);">${c.name}</strong>
+              </div>
+            </td>
+            <td style="font-size:12px;"><div>${c.arch}</div><div style="font-size:11px;color:var(--text-dim);">${c.badge} · ${c.yearLabel}</div></td>
+            <td class="mono" style="font-weight:700;">${c.fp16Label || (c.fp16 ? c.fp16 : '—')}</td>
+            <td class="mono" style="font-weight:700; color:${c.fp8 || c.fp8Label ? (isNv ? 'var(--accent-4)' : 'var(--accent)') : 'var(--text-dim)'};">${c.fp8Label || (c.fp8 ? c.fp8 : '—')}</td>
+            <td class="mono" style="font-weight:700; color:${c.fp4 || c.fp4Label ? 'var(--accent-3)' : 'var(--text-dim)'};">${c.fp4Label || (c.fp4 ? c.fp4 : '—')}</td>
+            <td class="mono">${c.hbmCapLabel}</td>
+            <td class="mono" style="font-weight:700; color:${c.hbmBw >= 4 ? 'var(--accent-2)' : 'var(--text)'};">${c.hbmBwLabel}</td>
+            <td class="mono" style="font-size:12px;">${ridge}</td>
+            <td style="font-size:12px;">${c.interconnect}</td>
+            <td class="mono">${c.tdpLabel}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('nvCompareTabs').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#nvCompareTabs button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      activeNvGroup = e.target.dataset.group;
+      renderNvidiaCompare();
+    });
+
+    /* ============================================================
+       Theme Toggle & Resize Sync
+    ============================================================ */
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = next === 'dark' ? '浅色图纸' : '深色晶圆';
+      renderDaVinciSvg();
+      renderVsArchSvg();
+      drawRoofline();
+      drawBarChart();
+    });
+
+    /* Initial Boot */
+    renderRoadmap();
+    renderDaVinciSvg();
+    renderModuleDetail();
+    renderSpecTable();
+    initComparator();
+    renderVsArchSvg();
+    renderNvidiaCompare();
+    requestAnimationFrame(() => { drawRoofline(); drawBarChart(); });
+    window.addEventListener('resize', () => { drawRoofline(); drawBarChart(); });
+  </script>
+</body>
+</html>
